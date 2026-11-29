@@ -154,10 +154,26 @@ class MainActivity : ComponentActivity() {
         super.attachBaseContext(AppLanguageManager.wrapContext(newBase, AppLanguageManager.resolveLanguageTag(newBase)))
     }
 
+    /**
+     * MyTube runs its UI at the panel's fastest refresh rate at the current resolution (120 Hz where
+     * the screen has it). It is a request: battery saver or the system's own refresh setting can
+     * still lower it, and a playing video may ask for its own frame rate.
+     */
+    private fun requestHighestRefreshRate() {
+        val display = androidx.core.content.ContextCompat.getDisplayOrDefault(this)
+        val current = display.mode
+        val fastest =
+            display.supportedModes
+                .filter { it.physicalWidth == current.physicalWidth && it.physicalHeight == current.physicalHeight }
+                .maxByOrNull { it.refreshRate } ?: return
+        window.attributes = window.attributes.apply { preferredDisplayModeId = fastest.modeId }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         splashController.install(installSplashScreen())
 
         super.onCreate(savedInstanceState)
+        requestHighestRefreshRate()
         DiscordPresenceRuntime.attachActivity(this)
 
         window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING)

@@ -57,11 +57,11 @@ android {
     }
 
     defaultConfig {
-        applicationId = "io.github.aedev.flow"
+        applicationId = "com.mytube.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 20
-        versionName = "3.0.5"
+        versionCode = 1
+        versionName = "1.0.0"
 
         buildConfigField("int", "NIGHTLY_RUN", "0")
         buildConfigField("String", "APP_LANGUAGE_TAGS", "\"${(listOf("en") + translatedLocaleTags()).joinToString(",")}\"")
@@ -76,7 +76,10 @@ android {
 
         // Support all architectures for maximum device compatibility
         ndk {
-            abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64"))
+            // MyTube: with -Pmytube.abis the ABI split below picks the ABI, and AGP refuses ndk filters beside it.
+            if (!providers.gradleProperty("mytube.abis").isPresent) {
+                abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64"))
+            }
         }
     }
 
@@ -91,8 +94,10 @@ android {
         abi {
             isEnable = true
             reset()
-            include("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
-            isUniversalApk = true
+            // MyTube: -Pmytube.abis=arm64-v8a builds only that ABI (one APK, quicker); default is all four.
+            val abis = providers.gradleProperty("mytube.abis").orNull?.split(',')?.map(String::trim)
+            include(*(abis ?: listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")).toTypedArray())
+            isUniversalApk = abis == null
         }
     }
 
@@ -137,13 +142,6 @@ android {
                 ?: System.getenv("KEY_PASSWORD")
                 ?: ""
         }
-        // One long-lived key for every nightly, so each build installs over the last one.
-        create("nightly") {
-            storeFile = rootDir.resolve("nightly.keystore")
-            storePassword = System.getenv("NIGHTLY_STORE_PASSWORD") ?: localProperties.getProperty("nightlyStorePassword") ?: ""
-            keyAlias = System.getenv("NIGHTLY_KEY_ALIAS") ?: localProperties.getProperty("nightlyKeyAlias") ?: ""
-            keyPassword = System.getenv("NIGHTLY_KEY_PASSWORD") ?: localProperties.getProperty("nightlyKeyPassword") ?: ""
-        }
     }
 
     buildTypes {
@@ -180,19 +178,6 @@ android {
                 signingConfig = null // Let Gradle build an unsigned APK for IzzyOnDroid/F-Droid
                 println("WARNING: Release keystore not found. Building UNSIGNED release APK.")
             }
-        }
-        // Nightly: release-level performance under its own app id. It must come after release,
-        // because initWith copies release as it stands at this point.
-        create("nightly") {
-            initWith(getByName("release"))
-            // PR runs carry the nightly key too, so their own id keeps a test build from installing over a
-            // tester's nightly, which the next nightly would then open with an older schema (#1854).
-            applicationIdSuffix = if (providers.gradleProperty("flow.prBuild").isPresent) ".nightly.pr" else ".nightly"
-            versionNameSuffix = "-nightly"
-            matchingFallbacks += "release"
-            buildConfigField("String", "UPDATE_CHANNEL", "\"nightly\"")
-            val nightlyKey = signingConfigs.getByName("nightly")
-            signingConfig = if (nightlyKey.storeFile?.exists() == true) nightlyKey else signingConfigs.getByName("debug")
         }
     }
 
@@ -262,42 +247,16 @@ tasks.withType<Test>().configureEach {
 
 // kotlin-reflect comes in through ktor-server-core, which only reaches it in development mode, and
 // stdlib routes every ::class through it once it is on the classpath. MockK needs it, so tests keep it.
-configurations.matching { it.name.endsWith("ReleaseRuntimeClasspath") || it.name.endsWith("NightlyRuntimeClasspath") }.configureEach {
+configurations.matching { it.name.endsWith("ReleaseRuntimeClasspath") }.configureEach {
     exclude(group = "org.jetbrains.kotlin", module = "kotlin-reflect")
 }
 
-// One profile for every shipped variant: foss, nightly and github run the same startup code, and
-// a per-variant profile left foss and nightly with library profiles only (#1301).
+// One profile for every shipped variant: foss and github run the same startup code, and
+// a per-variant profile left foss with library profiles only (#1301).
 baselineProfile {
     mergeIntoMain = true
 }
 
-// CI nightlies are numbered by workflow run: versionCode = run, versionName = <next>-nightly.<run>+<sha>.
-// Local nightly builds keep defaultConfig's version, so they never replace a CI nightly.
-androidComponents {
-    onVariants(selector().withBuildType("nightly")) { variant ->
-        val run = providers.environmentVariable("GITHUB_RUN_NUMBER").map(String::toInt)
-        val sha = providers.environmentVariable("GITHUB_SHA").map { it.take(7) }
-        val base = providers.gradleProperty("flow.nightlyBaseVersion")
-        variant.outputs.forEach { output ->
-            val localCode = output.versionCode.get()
-            val localName = output.versionName.get()
-            output.versionCode.set(run.orElse(localCode))
-            output.versionName.set(
-                base
-                    .zip(run) { name, number -> "$name-nightly.$number" }
-                    .zip(sha) { name, commit -> "$name+$commit" }
-                    .orElse(localName),
-            )
-        }
-        variant.buildConfigFields?.put(
-            "NIGHTLY_RUN",
-            run
-                .map { BuildConfigField("int", it.toString(), null) }
-                .orElse(BuildConfigField("int", "0", null)),
-        )
-    }
-}
 
 room {
     schemaDirectory("$projectDir/schemas")
@@ -349,6 +308,9 @@ dependencies {
 
     // --- Image Loading ---
     implementation(libs.coil.compose)
+    implementation(libs.haze)
+    implementation(libs.haze.blur)
+    implementation(libs.haze.blur.materials)
     implementation(libs.compose.reorderable)
     implementation(libs.coil.video)
     implementation(libs.coil.gif)

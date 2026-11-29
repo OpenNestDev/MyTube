@@ -38,7 +38,8 @@ import io.github.aedev.flow.R
 import io.github.aedev.flow.ui.components.shared.SkipDirection
 import kotlinx.coroutines.launch
 
-internal val PlayerArtworkCornerRadius = 12.dp
+// MyTube: rounder, as OpenTune's large cover.
+internal val PlayerArtworkCornerRadius = 20.dp
 
 @Composable
 private fun rememberArtworkRequest(thumbnailUrl: String?): ImageRequest {

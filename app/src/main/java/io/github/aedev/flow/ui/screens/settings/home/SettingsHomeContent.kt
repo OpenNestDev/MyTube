@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui.screens.settings.home
 
+import io.github.aedev.flow.ui.screens.settings.integrations.youTubeAccountSection
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -48,6 +49,8 @@ internal fun SettingsListScope.homeContent(
     state: SettingsHomeState,
     actions: SettingsHomeActions,
 ) {
+    // MyTube: the YouTube account first, as YouTube's own "You" page has it.
+    if (!onTv) youTubeAccountSection()
     item(HomeIndex.persona.key) {
         PersonaEntryCard(
             persona = state.persona,

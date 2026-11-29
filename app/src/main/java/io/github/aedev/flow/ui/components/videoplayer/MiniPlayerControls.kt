@@ -77,7 +77,6 @@ internal fun BoxScope.MiniPlayerControlsLayer(
     if (!miniControlsVisible) return
     val density = LocalDensity.current
     val controlsScale = expandedVideoWidth / miniWidth.coerceAtLeast(1f)
-    val fractionProvider = remember(state) { { state.expandFraction.value } }
     Box(
         modifier =
             Modifier
@@ -94,7 +93,8 @@ internal fun BoxScope.MiniPlayerControlsLayer(
                     clip = true
                 },
     ) {
-        miniControls(fractionProvider)
+        // MyTube: the floating video stays clean, with no pause or close buttons over it; swipe it away
+        // to close, tap it to open the player. Only the progress line is drawn.
 
         LinearProgressIndicator(
             progress = progress,

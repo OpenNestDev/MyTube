@@ -295,6 +295,7 @@ class InnerTube {
                     } else {
                         append("X-Origin", YouTubeClient.ORIGIN_YOUTUBE)
                         append("Referer", YouTubeClient.REFERER_YOUTUBE)
+                        appendAccountSession(this)
                     }
                     requestVisitorData?.let { append("X-Goog-Visitor-Id", it) }
                 }
@@ -326,6 +327,8 @@ class InnerTube {
             parameter("gl", locale.gl)
             parameter("q", query)
             userAgent(YouTubeClient.WEB.userAgent)
+            // MyTube: signed in, suggestions are the account's, past searches included, as on youtube.com.
+            cookie?.let { header("cookie", it) }
         }
 
     private suspend fun webBrowse(
@@ -346,6 +349,9 @@ class InnerTube {
                     append("X-Origin", YouTubeClient.ORIGIN_YOUTUBE)
                     append("Referer", YouTubeClient.REFERER_YOUTUBE)
                     requestVisitorData?.let { append("X-Goog-Visitor-Id", it) }
+                    // MyTube: signed in, youtube.com answers as it would the account, so search,
+                    // up next, channels and the rest are personalised like the official app.
+                    appendAccountSession(this)
                 }
                 contentType(ContentType.Application.Json)
                 userAgent(client.userAgent)
@@ -698,6 +704,8 @@ class InnerTube {
             append("X-Origin", "https://www.youtube.com")
             append("Referer", "https://www.youtube.com/")
             visitor?.let { append("X-Goog-Visitor-Id", it) }
+            // A request sent without the visitor (a mix's queue) stays anonymous for the same reason.
+            if (visitor != null) appendAccountSession(this)
         }
         contentType(ContentType.Application.Json)
         userAgent(client.userAgent)
@@ -917,6 +925,73 @@ class InnerTube {
                 header("Referer", origin)
                 userAgent(userAgent)
             }.bodyAsText()
+
+    /** Adds the signed-in session for www.youtube.com, when there is one; signed out it adds nothing. */
+    @PublishedApi
+    internal fun appendAccountSession(headers: HeadersBuilder) {
+        val jar = cookie ?: return
+        val sapisid = cookieMap["SAPISID"] ?: return
+        val now = System.currentTimeMillis() / 1000
+        headers.append("cookie", jar)
+        headers.append("X-Goog-AuthUser", "0")
+        headers.append("Authorization", "SAPISIDHASH ${now}_${sha1("$now $sapisid ${YouTubeClient.ORIGIN_YOUTUBE}")}")
+    }
+
+    /** A signed-in GET to a youtube.com tracking URL, such as the one that adds a play to watch history. */
+    suspend fun accountWebGet(
+        url: String,
+        parameters: Map<String, String>,
+    ) {
+        checkNotNull(cookie) { "Sign in to YouTube first" }
+        httpClient.get(url) {
+            headers {
+                append("X-Origin", YouTubeClient.ORIGIN_YOUTUBE)
+                append("Referer", YouTubeClient.REFERER_YOUTUBE)
+                appendAccountSession(this)
+            }
+            userAgent(YouTubeClient.WEB.userAgent)
+            parameters.forEach { (key, value) -> parameter(key, value) }
+        }
+    }
+
+    /**
+     * A signed-in www.youtube.com call for MyTube's account features. Main-site requests go out
+     * signed out everywhere else, so this is the one place the session travels to the main site:
+     * the cookie, plus a SAPISIDHASH over the youtube.com origin. Throws when signed out.
+     */
+    suspend fun accountWebPost(
+        path: String,
+        fields: kotlinx.serialization.json.JsonObject,
+    ): kotlinx.serialization.json.JsonElement {
+        val jar = checkNotNull(cookie) { "Sign in to YouTube first" }
+        val sapisid = checkNotNull(cookieMap["SAPISID"]) { "Sign in to YouTube first" }
+        val client = YouTubeClient.WEB.copy(loginSupported = true)
+        val body =
+            buildJsonObject {
+                put("context", Json.encodeToJsonElement(Context.serializer(), client.toContext(locale, visitorData, dataSyncId)))
+                fields.forEach { (key, value) -> put(key, value) }
+            }
+        val text =
+            httpClient
+                .post("${YouTubeClient.API_URL_YOUTUBE}$path") {
+                    contentType(ContentType.Application.Json)
+                    headers {
+                        append("X-YouTube-Client-Name", client.clientId)
+                        append("X-YouTube-Client-Version", client.clientVersion)
+                        append("X-Origin", YouTubeClient.ORIGIN_YOUTUBE)
+                        append("Referer", YouTubeClient.REFERER_YOUTUBE)
+                        append("X-Goog-AuthUser", "0")
+                        visitorData?.let { append("X-Goog-Visitor-Id", it) }
+                        append("cookie", jar)
+                        val now = System.currentTimeMillis() / 1000
+                        append("Authorization", "SAPISIDHASH ${now}_${sha1("$now $sapisid ${YouTubeClient.ORIGIN_YOUTUBE}")}")
+                    }
+                    userAgent(client.userAgent)
+                    parameter("prettyPrint", false)
+                    setBody(body)
+                }.bodyAsText()
+        return Json.parseToJsonElement(text)
+    }
 
     suspend fun accountMenu(client: YouTubeClient) =
         httpClient.post("account/account_menu") {

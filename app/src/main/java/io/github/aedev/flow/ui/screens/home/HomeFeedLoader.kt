@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.screens.home
 
+import io.github.aedev.flow.innertube.YouTubeAccountApi
+import io.github.aedev.flow.data.account.YouTubeAccount
 import android.content.Context
 import android.util.Log
 import io.github.aedev.flow.R
@@ -74,6 +76,7 @@ internal class HomeFeedLoader(
     val isLoadRunning: Boolean get() = feedJob?.isActive == true
 
     fun hydratePersistentHomeFeed() {
+        if (YouTubeAccount.signedIn.value) return
         scope.launch(PerformanceDispatcher.networkIO) {
             val cached =
                 runCatching {
@@ -121,6 +124,10 @@ internal class HomeFeedLoader(
 
     fun loadFlowFeed(forceRefresh: Boolean = false) {
         if (uiState.value.isLoading && !forceRefresh) return
+        if (YouTubeAccount.signedIn.value) {
+            loadAccountFeed()
+            return
+        }
 
         wave2.cancel()
         feedJob?.cancel()
@@ -444,6 +451,37 @@ internal class HomeFeedLoader(
      * offers a refresh instead of filling itself with unrelated content. A feed already on
      * screen stays, still loading more, and the viewer is told the refresh failed (#1317).
      */
+    /**
+     * MyTube: signed in, Home is what YouTube recommends to the account, Shorts shelf included,
+     * instead of the on-device engine. Later pages come through [HomeLoadMorePages].
+     */
+    private fun loadAccountFeed() {
+        wave2.cancel()
+        feedJob?.cancel()
+        session.feedGeneration++
+        uiState.update { it.copy(isLoading = true, error = null) }
+        feedJob =
+            scope.launch(PerformanceDispatcher.networkIO) {
+                YouTubeAccountApi
+                    .homePage()
+                    .onSuccess { page ->
+                        session.accountContinuation = page.continuation
+                        uiState.update {
+                            it.copy(
+                                videos = page.videos,
+                                shorts = page.shorts.ifEmpty { it.shorts },
+                                isLoading = false,
+                                isRefreshing = false,
+                                hasMorePages = page.continuation != null,
+                                isFlowFeed = true,
+                                error = null,
+                                pendingFeed = null,
+                            )
+                        }
+                    }.onFailure { settleWithoutFeed(it.message) }
+            }
+    }
+
     private fun settleWithoutFeed(error: String?) {
         session.cachedOnScreenIds = null
         var keptFeed = false

@@ -2,6 +2,7 @@
 
 package io.github.aedev.flow.ui.screens.search
 
+import io.github.aedev.flow.data.account.AccountSync
 import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -248,6 +249,7 @@ class SearchViewModel
         // A search page opened for a query runs it once; a recreated process shows it again without
         // adding it to history a second time.
         init {
+            viewModelScope.launch { AccountSync.importSearchHistory(searchHistory) }
             savedState.get<String>(SEARCH_QUERY_ARG)?.takeIf(String::isNotBlank)?.let { query ->
                 val filters = searchFilterFromRouteArg(savedState.get<String>(SEARCH_FILTERS_ARG))
                 if (savedState.get<Boolean>(RAN_KEY) == true) {

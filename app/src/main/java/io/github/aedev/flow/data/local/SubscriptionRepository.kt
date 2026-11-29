@@ -1,5 +1,7 @@
 package io.github.aedev.flow.data.local
 
+import io.github.aedev.flow.innertube.YouTube
+import io.github.aedev.flow.data.account.AccountSync
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.MutablePreferences
@@ -58,6 +60,7 @@ class SubscriptionRepository private constructor(
      * Subscribe to a channel
      */
     suspend fun subscribe(channel: ChannelSubscription) {
+        AccountSync.push("subscribe") { YouTube.subscribeChannel(channel.channelId, true) }
         context.subscriptionsDataStore.edit { preferences ->
             val safeChannel = channel.withPreservedThumbnail(preferences)
 
@@ -113,6 +116,7 @@ class SubscriptionRepository private constructor(
      * Unsubscribe from a channel
      */
     suspend fun unsubscribe(channelId: String) {
+        AccountSync.push("unsubscribe") { YouTube.subscribeChannel(channelId, false) }
         val now = System.currentTimeMillis()
         context.subscriptionsDataStore.edit { preferences ->
             preferences.remove(channelKey(channelId))

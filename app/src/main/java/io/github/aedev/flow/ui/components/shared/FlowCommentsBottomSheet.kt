@@ -1,5 +1,21 @@
 package io.github.aedev.flow.ui.components.shared
 
+import android.widget.Toast
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.aedev.flow.data.account.YouTubeAccount
+import io.github.aedev.flow.innertube.YouTubeAccountApi
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -63,6 +79,8 @@ fun FlowCommentsBottomSheet(
     listState: LazyListState = rememberLazyListState(),
     threadState: CommentThreadState? = null,
     isDisabled: Boolean = false,
+    /** The video a signed-in viewer can comment on from the sheet; null hides the composer. */
+    postVideoId: String? = null,
 ) {
     val sheetState = rememberFlowBottomSheetState()
     val tint = rememberMediaArtworkTint(artworkUrl)
@@ -115,6 +133,58 @@ fun FlowCommentsBottomSheet(
                     .fillMaxWidth()
                     .weight(1f),
         )
+        val signedIn by YouTubeAccount.signedIn.collectAsStateWithLifecycle()
+        if (postVideoId != null && signedIn && !isDisabled) {
+            CommentComposer(videoId = postVideoId)
+        }
+    }
+}
+
+/** Posts a top-level comment to the signed-in account; the field clears once YouTube accepts it. */
+@Composable
+private fun CommentComposer(videoId: String) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var text by rememberSaveable(videoId) { mutableStateOf("") }
+    var sending by remember { mutableStateOf(false) }
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .imePadding()
+                .navigationBarsPadding()
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        OutlinedTextField(
+            value = text,
+            onValueChange = { text = it },
+            modifier = Modifier.weight(1f),
+            placeholder = { Text(stringResource(R.string.comment_add_placeholder)) },
+            maxLines = 4,
+            enabled = !sending,
+        )
+        IconButton(
+            enabled = text.isNotBlank() && !sending,
+            onClick = {
+                val message = text.trim()
+                sending = true
+                scope.launch {
+                    YouTubeAccountApi
+                        .postComment(videoId, message)
+                        .onSuccess {
+                            text = ""
+                            Toast.makeText(context, R.string.comment_posted, Toast.LENGTH_SHORT).show()
+                        }.onFailure {
+                            Toast.makeText(context, context.getString(R.string.comment_post_failed, it.message.orEmpty()), Toast.LENGTH_LONG).show()
+                        }
+                    sending = false
+                }
+            },
+        ) {
+            Icon(Icons.AutoMirrored.Filled.Send, contentDescription = stringResource(R.string.comment_post))
+        }
     }
 }
 

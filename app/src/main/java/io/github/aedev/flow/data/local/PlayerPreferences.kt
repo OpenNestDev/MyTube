@@ -1113,9 +1113,9 @@ class PlayerPreferences(
                 runCatching {
                     MusicPlayerBackgroundStyle.valueOf(
                         preferences[Keys.MUSIC_PLAYER_BACKGROUND_STYLE]
-                            ?: MusicPlayerBackgroundStyle.BLUR_GRADIENT.name,
+                            ?: MusicPlayerBackgroundStyle.BLUR.name,
                     )
-                }.getOrDefault(MusicPlayerBackgroundStyle.BLUR_GRADIENT)
+                }.getOrDefault(MusicPlayerBackgroundStyle.BLUR)
             }
 
     suspend fun setMusicPlayerBackgroundStyle(style: MusicPlayerBackgroundStyle) {
@@ -1766,7 +1766,7 @@ class PlayerPreferences(
             .map { preferences ->
                 preferences[Keys.BOTTOM_NAV_STYLE]
                     ?.let { stored -> runCatching { NavBarStyle.valueOf(stored) }.getOrNull() }
-                    ?: NavBarStyle.STANDARD
+                    ?: NavBarStyle.DOCK
             }.distinctUntilChanged()
 
     suspend fun setBottomNavStyle(style: NavBarStyle) {
@@ -4096,7 +4096,7 @@ class PlayerPreferences(
     val autoPipEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
-                preferences[Keys.AUTO_PIP_ENABLED] ?: true
+                preferences[Keys.AUTO_PIP_ENABLED] ?: false // MyTube: off by default
             }
 
     suspend fun setAutoPipEnabled(enabled: Boolean) {
@@ -6241,10 +6241,13 @@ enum class NavBarLabels {
 enum class NavBarStyle {
     STANDARD,
     FLOATING,
+
+    /** MyTube's floating glass dock that shrinks to its icons while a page scrolls down. */
+    DOCK,
 }
 
 data class NavBarLook(
-    val style: NavBarStyle = NavBarStyle.STANDARD,
+    val style: NavBarStyle = NavBarStyle.DOCK,
     val labels: NavBarLabels = NavBarLabels.ALWAYS,
     val scrub: Boolean = true,
     val iconPop: Boolean = false,

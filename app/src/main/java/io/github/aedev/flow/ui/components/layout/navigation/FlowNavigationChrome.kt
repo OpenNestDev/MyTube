@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.components.layout.navigation
 
+import io.github.aedev.flow.ui.components.shared.LocalGlassBlur
+import dev.chrisbanes.haze.hazeSource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -104,7 +106,10 @@ fun FlowNavigationChrome(
 ) {
     val usesRail = flowUsesNavigationRail()
     val showRail = usesRail && railVisible
-    val shrinks = !usesRail && barLook.style == NavBarStyle.FLOATING && barLook.scroll == NavBarScroll.SHRINK
+    // The dock always shrinks while a page scrolls down; the floating bar only when set to.
+    val shrinks =
+        !usesRail &&
+            (barLook.style == NavBarStyle.DOCK || (barLook.style == NavBarStyle.FLOATING && barLook.scroll == NavBarScroll.SHRINK))
     SideEffect { barScrollState?.shrinks = shrinks }
     val shrinkOnScroll =
         if (barScrollState != null && barScrollState.shrinks) {
@@ -145,7 +150,9 @@ fun FlowNavigationChrome(
                         },
                     ),
         ) {
-            content()
+            // The page draws into the window's Haze source, which the bars and mini player blur.
+            val glassState = LocalGlassBlur.current.state
+            Box(if (glassState != null) Modifier.fillMaxSize().hazeSource(glassState) else Modifier.fillMaxSize()) { content() }
             if (!usesRail) {
                 NavigationBarSlot(
                     tabs = tabs,
@@ -205,6 +212,17 @@ private fun BoxScope.NavigationBarSlot(
                     selectedTab = selectedTab,
                     onTabSelected = onTabSelected,
                     labels = look.labels,
+                    modifier = barModifier,
+                )
+            }
+
+            NavBarStyle.DOCK -> {
+                MyTubeDock(
+                    tabs = tabs,
+                    selectedTab = selectedTab,
+                    onTabSelected = onTabSelected,
+                    // Over Shorts the dock stays shrunk to its icons, out of the video's way.
+                    compact = scrollState?.isCollapsed == true || selectedTab == FlowTab.Shorts,
                     modifier = barModifier,
                 )
             }

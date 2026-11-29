@@ -18,6 +18,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.Block
+import androidx.compose.material.icons.outlined.BlurOn
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.SlowMotionVideo
 import androidx.compose.material.icons.outlined.SmartDisplay
@@ -104,8 +107,40 @@ internal fun WelcomeStep(
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        ValuePoints.forEachIndexed { index, (icon, text) ->
+            FlowPopIn(index + Satellites.size + 1) {
+                Row(horizontalArrangement = Arrangement.spacedBy(ValuePointSpacing), verticalAlignment = Alignment.CenterVertically) {
+                    Surface(
+                        shape = MaterialShapes.Cookie6Sided.toShape(),
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        modifier = Modifier.size(ValuePointBadge),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(icon, contentDescription = null, modifier = Modifier.size(ValuePointIcon))
+                        }
+                    }
+                    Text(
+                        text = stringResource(text),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
+                }
+            }
+        }
     }
 }
+
+private val ValuePointBadge = 36.dp
+private val ValuePointIcon = 20.dp
+private val ValuePointSpacing = 12.dp
+
+/** What MyTube offers, one short line each: the research-backed "show the value first" of onboarding. */
+private val ValuePoints =
+    listOf(
+        Icons.Outlined.Block to R.string.onboarding_value_no_ads,
+        Icons.Outlined.AccountCircle to R.string.onboarding_value_account,
+        Icons.Outlined.BlurOn to R.string.onboarding_value_look,
+    )
 
 /**
  * The Welcome and Ready layout: a stage for the large hero at the top and the text at the bottom,

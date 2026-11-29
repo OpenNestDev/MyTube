@@ -3,6 +3,10 @@ package io.github.aedev.flow.ui.startup
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
+import dev.chrisbanes.haze.rememberHazeState
+import io.github.aedev.flow.ui.components.shared.GlassBlur
+import io.github.aedev.flow.ui.components.shared.LocalGlassBlur
 import androidx.compose.ui.text.font.FontFamily
 import io.github.aedev.flow.data.local.AppFontPreferences
 import io.github.aedev.flow.data.local.LoadingAnimation
@@ -33,6 +37,8 @@ data class ThemeSettings(
     val loadingAnimation: LoadingAnimation = LoadingAnimation.PULSE,
     val marqueeEnabled: Boolean = true,
     val classicLoadingIndicator: Boolean = false,
+    val glassBlur: Boolean = true,
+    val glassBlurStrength: Float = GlassBlur.DEFAULT_STRENGTH,
 )
 
 fun LocalDataManager.themeSettings(fonts: AppFontPreferences): Flow<ThemeSettings> =
@@ -44,6 +50,8 @@ fun LocalDataManager.themeSettings(fonts: AppFontPreferences): Flow<ThemeSetting
         .combine(loadingAnimation) { settings, animation -> settings.copy(loadingAnimation = animation) }
         .combine(marqueeEnabled) { settings, marquee -> settings.copy(marqueeEnabled = marquee) }
         .combine(classicLoadingIndicator) { settings, classic -> settings.copy(classicLoadingIndicator = classic) }
+        .combine(glassBlur) { settings, glass -> settings.copy(glassBlur = glass) }
+        .combine(glassBlurStrength) { settings, strength -> settings.copy(glassBlurStrength = strength) }
 
 @Composable
 fun FlowTheme(
@@ -58,7 +66,13 @@ fun FlowTheme(
     systemDarkThemeVariant = settings.systemDarkThemeVariant,
     fontFamily = settings.fontFamily,
     content = {
+        // One Haze source state for the whole window: the page content draws into it and the bars blur it.
+        val hazeState = rememberHazeState()
+        val glass = remember(settings.glassBlur, settings.glassBlurStrength, hazeState) {
+            GlassBlur(state = hazeState.takeIf { settings.glassBlur }, strength = settings.glassBlurStrength)
+        }
         CompositionLocalProvider(
+            LocalGlassBlur provides glass,
             LocalSkeletonGradientEnabled provides settings.skeletonGradient,
             LocalLoadingAnimation provides settings.loadingAnimation,
             LocalMarqueeEnabled provides settings.marqueeEnabled,

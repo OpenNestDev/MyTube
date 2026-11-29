@@ -74,6 +74,7 @@ internal fun IntegrationsScreen(
         highlight = highlight,
         snackbarHostState = snackbarHostState,
     ) {
+        youTubeAccountSection()
         sponsorBlockSection(
             viewModel = viewModel,
             enabled = sponsorBlock,

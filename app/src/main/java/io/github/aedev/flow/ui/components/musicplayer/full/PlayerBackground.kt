@@ -1,5 +1,13 @@
 package io.github.aedev.flow.ui.components.musicplayer.full
 
+import kotlin.math.sin
+import kotlin.math.cos
+import kotlin.math.PI
+import androidx.compose.ui.draw.BlurredEdgeTreatment
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -99,13 +107,7 @@ fun PlayerBackground(
             }
 
             MusicPlayerBackgroundStyle.BLUR -> {
-                BlurredArtworkLayer(thumbnailUrl = rememberLoadedCover(thumbnailUrl), alpha = 0.62f)
-                Box(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .background(ground.copy(alpha = 0.58f)),
-                )
+                DriftingCoverBlur(thumbnailUrl = rememberLoadedCover(thumbnailUrl), moving = motionRunning)
             }
 
             MusicPlayerBackgroundStyle.GRADIENT -> {
@@ -246,6 +248,63 @@ private fun ImmersiveArtworkLayer(
         animatedArtwork?.invoke()
     }
 }
+
+/**
+ * MyTube's big blurred artwork, in the manner of OpenTune: the cover enlarged well past the screen and
+ * blurred soft, vivid over the song's own ground (drawn under it by [PlayerBackground]) so a dark cover
+ * still carries colour. While [moving] it drifts and zooms slowly. A light shade at the top keeps the
+ * status bar readable and the bottom darkens for the title and controls. Android 11 and older draw it
+ * unblurred, as Modifier.blur needs Android 12.
+ */
+@Composable
+private fun DriftingCoverBlur(
+    thumbnailUrl: String?,
+    moving: Boolean,
+) {
+    val drift = rememberInfiniteTransition(label = "coverDrift")
+    // One slow phase every piece of the drift reads; paused, it holds where it is.
+    val phase by drift.animateFloat(
+        initialValue = 0f,
+        targetValue = (2 * PI).toFloat(),
+        animationSpec = infiniteRepeatable(tween(DRIFT_PERIOD_MS, easing = LinearEasing)),
+        label = "coverDriftPhase",
+    )
+    val t = if (moving) phase else 0f
+    AnimatedContent(
+        targetState = thumbnailUrl,
+        transitionSpec = { fadeIn(tween(900)) togetherWith fadeOut(tween(900)) },
+        label = "driftingCover",
+    ) { url ->
+        AsyncImage(
+            model = url,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            alpha = 0.82f,
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        val scale = 1.45f + 0.07f * sin(t)
+                        scaleX = scale
+                        scaleY = scale
+                        translationX = size.width * 0.05f * sin(t * 0.6f)
+                        translationY = size.height * 0.04f * cos(t * 0.5f)
+                    }.blur(60.dp, BlurredEdgeTreatment.Unbounded),
+        )
+    }
+    Box(
+        Modifier.fillMaxSize().background(
+            Brush.verticalGradient(
+                0f to Color.Black.copy(alpha = 0.32f),
+                0.16f to Color.Black.copy(alpha = 0.06f),
+                0.5f to Color.Black.copy(alpha = 0.2f),
+                1f to Color.Black.copy(alpha = 0.55f),
+            ),
+        ),
+    )
+}
+
+private const val DRIFT_PERIOD_MS = 48_000
 
 @Composable
 internal fun BlurredArtworkLayer(

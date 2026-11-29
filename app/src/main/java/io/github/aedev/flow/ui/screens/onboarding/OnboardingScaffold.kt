@@ -229,6 +229,10 @@ internal fun stepCopy(
             )
         }
 
+        OnboardingStep.LOOK -> {
+            StepCopy(stringResource(R.string.onboarding_look_title), stringResource(R.string.onboarding_look_subtitle))
+        }
+
         OnboardingStep.CHANNELS -> {
             StepCopy(stringResource(R.string.onboarding_channels_title), stringResource(R.string.onboarding_channels_subtitle))
         }

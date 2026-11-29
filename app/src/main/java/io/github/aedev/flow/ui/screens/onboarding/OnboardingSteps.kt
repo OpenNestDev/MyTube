@@ -139,6 +139,10 @@ private fun StepBody(
 ) {
     val viewModel = actions.viewModel
     when (step) {
+        OnboardingStep.LOOK -> {
+            LookStep(header = header, contentPadding = contentPadding)
+        }
+
         OnboardingStep.INTERESTS -> {
             InterestsStep(
                 selectedTopics = state.topics,

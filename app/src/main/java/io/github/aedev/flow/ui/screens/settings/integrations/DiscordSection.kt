@@ -1,5 +1,8 @@
 package io.github.aedev.flow.ui.screens.settings.integrations
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Refresh
@@ -102,7 +105,7 @@ private fun DiscordAccountRow(
         trailingContent = {
             when {
                 pending -> {
-                    FlowLoadingIndicator()
+                    FlowLoadingIndicator(Modifier.size(32.dp))
                 }
 
                 state.accountName != null -> {

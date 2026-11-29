@@ -184,6 +184,24 @@ internal object AppearanceIndex {
             section = R.string.settings_section_style,
             destination = page,
         )
+    val glassBlur =
+        SettingEntry(
+            key = "appearance.glass_blur",
+            title = R.string.settings_glass_blur_title,
+            summary = R.string.settings_glass_blur_summary,
+            keywords = R.string.settings_glass_blur_keywords,
+            section = R.string.settings_section_style,
+            destination = page,
+        )
+    val glassBlurStrength =
+        SettingEntry(
+            key = "appearance.glass_blur_strength",
+            title = R.string.settings_glass_blur_strength_title,
+            summary = R.string.settings_glass_blur_strength_summary,
+            keywords = R.string.settings_glass_blur_keywords,
+            section = R.string.settings_section_style,
+            destination = page,
+        )
     val haptics =
         SettingEntry(
             key = "appearance.haptics",
@@ -229,6 +247,8 @@ internal object AppearanceIndex {
             loadingAnimation,
             marquee,
             classicLoadingIndicator,
+            glassBlur,
+            glassBlurStrength,
             haptics,
             hapticsIgnoreSystem,
             highlightNewSettings,

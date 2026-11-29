@@ -1,5 +1,8 @@
 package io.github.aedev.flow.data.local
 
+import io.github.aedev.flow.innertube.YouTubeAccountApi
+import io.github.aedev.flow.data.account.YouTubeAccount
+import io.github.aedev.flow.data.account.AccountSync
 import io.github.aedev.flow.data.local.dao.PlaylistDao
 import io.github.aedev.flow.data.local.dao.PlaylistWithCount
 import io.github.aedev.flow.data.local.dao.VideoDao
@@ -93,6 +96,7 @@ class PlaylistRepository
         }
 
         suspend fun addToWatchLater(video: Video) {
+            AccountSync.push("Watch later") { YouTubeAccountApi.addToPlaylist(YouTubeAccountApi.WATCH_LATER, video.id) }
             try {
                 android.util.Log.d("PlaylistRepository", "Adding video to Watch Later: ${video.id}")
                 ensureFixedPlaylist(WATCH_LATER_ID)
@@ -157,6 +161,7 @@ class PlaylistRepository
         }
 
         suspend fun removeFromWatchLater(videoId: String) {
+            AccountSync.push("Watch later removal") { YouTubeAccountApi.removeFromPlaylist(YouTubeAccountApi.WATCH_LATER, videoId) }
             playlistDao.removeVideoFromPlaylist(WATCH_LATER_ID, videoId)
         }
 
@@ -356,6 +361,9 @@ class PlaylistRepository
             videos: List<Video>,
         ) {
             if (videos.isEmpty()) return
+            YouTubeAccount.remotePlaylistFor(targetPlaylistId)?.let { remote ->
+                AccountSync.push("playlist add") { runCatching { videos.forEach { YouTubeAccountApi.addToPlaylist(remote, it.id).getOrThrow() } } }
+            }
             try {
                 videoDao.mergeMetadata(videos.map(::normalizedEntity))
                 playlistDao.appendPlaylistVideos(targetPlaylistId, videos.map { it.id }, videos.first().thumbnailUrl)
@@ -369,6 +377,9 @@ class PlaylistRepository
             playlistId: String,
             videoId: String,
         ) {
+            YouTubeAccount.remotePlaylistFor(playlistId)?.let { remote ->
+                AccountSync.push("playlist removal") { YouTubeAccountApi.removeFromPlaylist(remote, videoId) }
+            }
             playlistDao.removeVideoFromPlaylist(playlistId, videoId)
             val newThumb = playlistDao.getFirstVideoThumbnail(playlistId) ?: ""
             playlistDao.updatePlaylistThumbnail(playlistId, newThumb)

@@ -10,7 +10,7 @@ import androidx.compose.ui.graphics.luminance
 val DescriptionLinkBlue = Color(0xFF3EA6FF)
 
 /** YouTube's brand red, for marks that stay red in every theme. */
-val YouTubeRed = Color(0xFFFF0000)
+val YouTubeRed = Color(0xFFE5484D)
 
 private val NewBadgeOnDark = Color(0xFF3DDC84)
 private val NewBadgeOnLight = Color(0xFF12782F)

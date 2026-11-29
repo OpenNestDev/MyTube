@@ -169,6 +169,9 @@ import kotlin.random.Random
  */
 object YouTube {
     private val innerTube = InnerTube()
+
+    /** For [YouTubeAccountApi], whose signed-in calls share this client's session and locale. */
+    internal val accountInnerTube: InnerTube get() = innerTube
     private val bodyGate = InnerTubeBodyGate()
     private const val CHANNEL_VIDEOS_PARAMS = "EgZ2aWRlb3PyBgQKAjoA"
     private const val CHANNEL_LIVE_PARAMS = "EgdzdHJlYW1z8gYECgJ6AA%3D%3D"

@@ -1,5 +1,8 @@
 package io.github.aedev.flow.ui.screens.home
 
+import kotlinx.coroutines.flow.update
+import io.github.aedev.flow.innertube.YouTubeAccountApi
+import io.github.aedev.flow.data.account.YouTubeAccount
 import android.util.Log
 import io.github.aedev.flow.data.feed.FeedPrefetchQueue
 import io.github.aedev.flow.data.local.HomeFeedCacheRepository
@@ -12,7 +15,6 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -26,6 +28,21 @@ internal class PrefetchAttempt(
     val outcome: LoadMoreOutcome,
     val held: HeldPage? = null,
 )
+
+/** The account's next youtube.com Home page, appended as YouTube ordered it. */
+private suspend fun nextAccountPage(session: HomeFeedSession): PrefetchAttempt {
+    val token = session.accountContinuation ?: return PrefetchAttempt(LoadMoreOutcome.EXHAUSTED)
+    val page = YouTubeAccountApi.homePage(token).getOrElse { return PrefetchAttempt(LoadMoreOutcome.FAILED) }
+    session.accountContinuation = page.continuation
+    var added = 0
+    session.uiState.update { state ->
+        val known = state.videos.mapTo(HashSet()) { it.id }
+        val fresh = page.videos.filter { known.add(it.id) }
+        added = fresh.size
+        state.copy(videos = state.videos + fresh, hasMorePages = page.continuation != null)
+    }
+    return PrefetchAttempt(if (added > 0) LoadMoreOutcome.APPENDED else LoadMoreOutcome.EXHAUSTED)
+}
 
 internal class HomeLoadMorePages(
     private val session: HomeFeedSession,
@@ -51,6 +68,7 @@ internal class HomeLoadMorePages(
         held: HeldPage?,
         lastAttempt: Boolean,
     ): PrefetchAttempt {
+        if (YouTubeAccount.signedIn.value) return nextAccountPage(session)
         try {
             val now = System.currentTimeMillis()
             val userSubs = session.subscriptionScope().boosted

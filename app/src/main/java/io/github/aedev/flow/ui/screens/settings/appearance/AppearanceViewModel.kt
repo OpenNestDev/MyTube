@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui.screens.settings.appearance
 
+import io.github.aedev.flow.ui.components.shared.GlassBlur
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.aedev.flow.data.local.AppFontPreferences
 import io.github.aedev.flow.data.local.AppFontSelection
@@ -80,7 +81,7 @@ class AppearanceViewModel
                 .asState(NavigationVisibility())
         val hideNavOnScroll = preferences.bottomNavHideOnScroll.asState(true)
         val navLabels = preferences.bottomNavLabels.asState(NavBarLabels.ALWAYS)
-        val navStyle = preferences.bottomNavStyle.asState(NavBarStyle.STANDARD)
+        val navStyle = preferences.bottomNavStyle.asState(NavBarStyle.DOCK)
         val navScrub = preferences.bottomNavScrub.asState(true)
         val navIconPop = preferences.bottomNavIconPop.asState(false)
         val navScroll = preferences.bottomNavScroll.asState(NavBarScroll.SHRINK)
@@ -110,6 +111,8 @@ class AppearanceViewModel
         val loadingAnimation = localDataManager.loadingAnimation.asState(LoadingAnimation.PULSE)
         val marqueeEnabled = localDataManager.marqueeEnabled.asState(true)
         val classicLoadingIndicator = localDataManager.classicLoadingIndicator.asState(false)
+        val glassBlur = localDataManager.glassBlur.asState(true)
+        val glassBlurStrength = localDataManager.glassBlurStrength.asState(GlassBlur.DEFAULT_STRENGTH)
         val haptics = preferences.hapticsEnabled.asState(true)
         val hapticsIgnoreSystem = preferences.hapticsIgnoreSystem.asState(false)
         val newSettingsHighlight = preferences.newSettingsHighlight.asState(DEFAULT_NEW_SETTINGS_HIGHLIGHT)
@@ -122,6 +125,10 @@ class AppearanceViewModel
         fun setMarqueeEnabled(enabled: Boolean) = write { localDataManager.setMarqueeEnabled(enabled) }
 
         fun setClassicLoadingIndicator(enabled: Boolean) = write { localDataManager.setClassicLoadingIndicator(enabled) }
+
+        fun setGlassBlur(enabled: Boolean) = write { localDataManager.setGlassBlur(enabled) }
+
+        fun setGlassBlurStrength(strength: Float) = write { localDataManager.setGlassBlurStrength(strength) }
 
         fun setHaptics(enabled: Boolean) = write { preferences.setHapticsEnabled(enabled) }
 
