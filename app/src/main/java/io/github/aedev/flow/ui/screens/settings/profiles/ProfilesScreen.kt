@@ -175,7 +175,7 @@ private fun ProfileRow(
         selected = running,
         verticalAlignment = Alignment.CenterVertically,
         shapes = ListItemDefaults.shapes(shape = shape),
-        colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         leadingContent = { ProfileAvatar(profile) },
         supportingContent = status.takeIf { it.isNotEmpty() }?.let { { Text(it) } },
         trailingContent = {

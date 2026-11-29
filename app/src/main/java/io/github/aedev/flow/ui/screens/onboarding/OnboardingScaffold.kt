@@ -2,6 +2,15 @@
 
 package io.github.aedev.flow.ui.screens.onboarding
 
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.clip
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.background
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -56,61 +65,72 @@ private val SidePanePadding = 40.dp
 private val SidePaneSpacing = 18.dp
 private const val CURRENT_SEGMENT_WEIGHT = 2.4f
 
+/**
+ * MyTube's onboarding top, after OpenTune's welcome: a round back button, the steps as dots with the
+ * current one drawn out into a short bar, and a round Skip.
+ */
 @Composable
 internal fun OnboardingTopBar(
     step: OnboardingStep,
     onSkip: () -> Unit,
     modifier: Modifier = Modifier,
+    onBack: () -> Unit = {},
 ) {
-    Row(
+    Box(
         modifier =
             modifier
                 .fillMaxWidth()
                 .height(TopBarHeight)
-                .padding(start = TopBarStartPadding, end = TopBarEndPadding),
-        horizontalArrangement = Arrangement.spacedBy(BarSpacing),
-        verticalAlignment = Alignment.CenterVertically,
+                .padding(horizontal = 16.dp),
     ) {
-        if (!step.showsProgress) return@Row
-        StepProgress(step, Modifier.weight(1f))
-        TextButton(onClick = onSkip) { Text(stringResource(R.string.onboarding_btn_skip)) }
+        if (!step.showsProgress) return@Box
+        Surface(
+            onClick = onBack,
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            modifier = Modifier.align(Alignment.CenterStart).size(48.dp),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.onboarding_btn_back))
+            }
+        }
+        StepDots(step, Modifier.align(Alignment.Center))
+        Surface(
+            onClick = onSkip,
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            modifier = Modifier.align(Alignment.CenterEnd).height(44.dp),
+        ) {
+            Box(Modifier.padding(horizontal = 20.dp), contentAlignment = Alignment.Center) {
+                Text(stringResource(R.string.onboarding_btn_skip), style = MaterialTheme.typography.labelLarge)
+            }
+        }
     }
 }
 
+/** The steps as dots, the current one drawn out into a short bar, those done in the accent. */
 @Composable
-private fun StepProgress(
+private fun StepDots(
     step: OnboardingStep,
     modifier: Modifier,
 ) {
     val steps = OnboardingStep.progressSteps
     val current = steps.indexOf(step)
-    val spec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
-    val weights =
-        steps.indices.map { index ->
-            animateFloatAsState(
-                if (index ==
-                    current
-                ) {
-                    CURRENT_SEGMENT_WEIGHT
-                } else {
-                    1f
-                },
-                spec,
-                label = "segment",
-            )
-        }
     val label = stringResource(R.string.onboarding_progress, current + 1, steps.size)
-    Box(
-        modifier
-            .height(ProgressHeight)
-            .semantics { contentDescription = label }
-            .drawSegmentedProgress(
-                count = steps.size,
-                color = MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                weight = { weights[it].value },
-            ) { index -> if (index <= current) 1f else 0f },
-    )
+    Row(
+        modifier.semantics(mergeDescendants = true) { contentDescription = label },
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        steps.forEachIndexed { index, _ ->
+            val width by animateDpAsState(if (index == current) 22.dp else 7.dp, spring(dampingRatio = 0.7f, stiffness = 500f), label = "dot")
+            val colour by animateColorAsState(
+                if (index <= current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.22f),
+                label = "dotColour",
+            )
+            Box(Modifier.size(width = width, height = 7.dp).clip(CircleShape).background(colour))
+        }
+    }
 }
 
 @Composable
@@ -121,40 +141,37 @@ internal fun OnboardingBottomBar(
     onRestore: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
+    // MyTube: OpenTune's bottom, one full-width button over a fade the step's content dissolves into.
+    // Back is the round button at the top.
+    val page = MaterialTheme.colorScheme.background
+    Column(
         modifier =
             modifier
                 .fillMaxWidth()
+                .background(Brush.verticalGradient(0f to page.copy(alpha = 0f), 0.35f to page.copy(alpha = 0.88f), 1f to page))
                 .padding(bottom = LocalFlowBottomInsets.current.contentBottom)
-                .padding(BottomBarPadding),
-        horizontalArrangement = Arrangement.spacedBy(BarSpacing),
-        verticalAlignment = Alignment.CenterVertically,
+                .padding(start = 20.dp, end = 20.dp, top = 28.dp, bottom = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        val wide = Modifier.fillMaxWidth().height(56.dp)
         if (state.step == OnboardingStep.WELCOME) {
-            TextButton(onClick = onRestore, modifier = Modifier.heightIn(min = ButtonDefaults.MediumContainerHeight)) {
-                Text(stringResource(R.string.onboarding_restore_backup))
-            }
             FlowActionButton(
                 stringResource(R.string.onboarding_get_started),
                 onNext,
-                Modifier.weight(1f),
+                wide,
                 trailing = Icons.AutoMirrored.Outlined.ArrowForward,
             )
-            return@Row
-        }
-        FilledTonalIconButton(
-            onClick = onBack,
-            shapes = IconButtonDefaults.shapes(),
-            modifier = Modifier.size(IconButtonDefaults.mediumContainerSize()),
-        ) {
-            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.onboarding_btn_back))
+            TextButton(onClick = onRestore, modifier = Modifier.padding(top = 4.dp).height(48.dp)) {
+                Text(stringResource(R.string.onboarding_restore_backup), style = MaterialTheme.typography.titleMedium)
+            }
+            return@Column
         }
         when {
             state.step == OnboardingStep.READY -> {
                 FlowActionButton(
                     stringResource(R.string.onboarding_start_watching),
                     onNext,
-                    Modifier.weight(1f),
+                    wide,
                     leading = Icons.Rounded.PlayArrow,
                 )
             }
@@ -163,7 +180,7 @@ internal fun OnboardingBottomBar(
                 FlowActionButton(
                     text = pluralStringResource(R.plurals.onboarding_pick_more, state.topicsLeft, state.topicsLeft),
                     onClick = onNext,
-                    modifier = Modifier.weight(1f),
+                    modifier = wide,
                     enabled = false,
                 )
             }
@@ -172,7 +189,7 @@ internal fun OnboardingBottomBar(
                 FlowActionButton(
                     stringResource(R.string.onboarding_btn_continue),
                     onNext,
-                    Modifier.weight(1f),
+                    wide,
                     trailing = Icons.AutoMirrored.Outlined.ArrowForward,
                 )
             }

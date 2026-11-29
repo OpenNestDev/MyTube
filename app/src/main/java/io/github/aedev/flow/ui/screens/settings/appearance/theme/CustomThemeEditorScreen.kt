@@ -180,7 +180,7 @@ private fun ColorRoleRow(
         onClick = onClick,
         verticalAlignment = Alignment.CenterVertically,
         shapes = ListItemDefaults.shapes(shape = shape),
-        colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         leadingContent = {
             val checker = MaterialTheme.colorScheme.outlineVariant
             Box(

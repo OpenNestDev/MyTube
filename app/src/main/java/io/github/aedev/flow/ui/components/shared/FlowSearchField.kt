@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.components.shared
 
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import androidx.compose.foundation.indication
@@ -91,14 +93,15 @@ fun FlowSearchField(
     val view = LocalView.current
     var keyboardRequested by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
-    val shape = MaterialTheme.shapes.extraLarge
+    // MyTube: OpenTune's field, a full pill on the cards' surface.
+    val shape = CircleShape
     Surface(
         modifier =
             modifier
                 .height(PillHeight)
                 .then(if (dpad) Modifier.indication(interactionSource, ripple(focusRingShape = shape)) else Modifier),
         shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = MaterialTheme.colorScheme.surfaceContainer,
     ) {
         Row(
             modifier =
@@ -310,7 +313,7 @@ private fun ReleaseFocusWhenKeyboardCloses() {
     LaunchedEffect(imeVisible) { if (!imeVisible) focusManager.clearFocus() }
 }
 
-private val PillHeight = 40.dp
+private val PillHeight = 48.dp // MyTube: OpenTune's roomier search pill
 private val PillStartPadding = 16.dp
 private val PillLeadingPadding = 12.dp
 private val PillEndPadding = 4.dp

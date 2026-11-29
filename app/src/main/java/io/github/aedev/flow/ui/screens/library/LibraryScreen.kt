@@ -100,7 +100,7 @@ fun LibraryScreen(
 
     Scaffold(
         contentWindowInsets = WindowInsets(0.dp),
-        topBar = { FlowTopBar(title = stringResource(R.string.library)) },
+        topBar = { FlowTopBar(title = stringResource(R.string.nav_you)) },
     ) { padding ->
         LazyColumn(
             state = listState,
@@ -112,6 +112,7 @@ fun LibraryScreen(
             contentPadding = PaddingValues(top = ListVerticalPadding, bottom = flowBottomContentPadding(ListVerticalPadding)),
             verticalArrangement = Arrangement.spacedBy(ShelfSpacing),
         ) {
+            item(key = "you", contentType = "you") { YouHeader() }
             item(key = "recap", contentType = "recap") {
                 RecapEntryCard(
                     readyLabel =

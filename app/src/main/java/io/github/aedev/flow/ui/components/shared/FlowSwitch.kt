@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui.components.shared
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
@@ -26,6 +27,20 @@ fun FlowSwitch(
         onCheckedChange = onCheckedChange,
         modifier = modifier,
         enabled = enabled,
+        // MyTube: OpenTune's high-contrast switch, a light track with a dark thumb when on.
+        colors =
+            MaterialTheme.colorScheme.let { c ->
+                SwitchDefaults.colors(
+                    checkedTrackColor = c.onSurface,
+                    checkedThumbColor = c.background,
+                    checkedIconColor = c.onSurface,
+                    checkedBorderColor = c.onSurface,
+                    uncheckedTrackColor = c.surfaceContainerHighest,
+                    uncheckedThumbColor = c.onSurfaceVariant.copy(alpha = 0.6f),
+                    uncheckedIconColor = c.surfaceContainerHighest,
+                    uncheckedBorderColor = c.surfaceContainerHighest,
+                )
+            },
         thumbContent = {
             Icon(
                 imageVector = if (checked) Icons.Rounded.Check else Icons.Rounded.Close,

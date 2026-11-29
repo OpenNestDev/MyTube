@@ -129,7 +129,7 @@ private fun WalletRow(
         verticalAlignment = Alignment.CenterVertically,
         onClick = onCopy,
         shapes = ListItemDefaults.shapes(shape = shape),
-        colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         supportingContent = { Text(wallet.address, maxLines = 1, overflow = TextOverflow.MiddleEllipsis) },
         trailingContent = { Icon(Icons.Outlined.ContentCopy, contentDescription = copyLabel) },
         overlineContent = { Text(wallet.ticker) },

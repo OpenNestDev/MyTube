@@ -145,7 +145,7 @@ private fun CacheUsageRow(
     SegmentedListItem(
         verticalAlignment = Alignment.CenterVertically,
         shapes = ListItemDefaults.shapes(shape = shape),
-        colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         leadingContent = { Icon(Icons.Outlined.Storage, contentDescription = null) },
         supportingContent = {
             Column(verticalArrangement = Arrangement.spacedBy(UsageSpacing)) {
@@ -266,7 +266,7 @@ private fun CacheRow(
         SegmentedListItem(
             verticalAlignment = Alignment.CenterVertically,
             shapes = ListItemDefaults.shapes(shape = shape),
-            colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+            colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
             leadingContent = { Icon(type.icon(), contentDescription = null) },
             supportingContent = { Text(summary) },
             trailingContent = clear,

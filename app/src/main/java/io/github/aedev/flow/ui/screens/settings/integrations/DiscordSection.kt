@@ -99,7 +99,7 @@ private fun DiscordAccountRow(
     SegmentedListItem(
         verticalAlignment = Alignment.CenterVertically,
         shapes = ListItemDefaults.shapes(shape = shape),
-        colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         leadingContent = { Icon(Icons.Outlined.AccountCircle, contentDescription = null) },
         supportingContent = { Text(discordStatusText(state)) },
         trailingContent = {

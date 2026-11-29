@@ -219,10 +219,10 @@ fun FlowSectionHeader(
     modifier: Modifier = Modifier,
 ) {
     Text(
-        text = text,
+        text = text.uppercase(),
         style = MaterialTheme.typography.labelLarge,
         fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.primary,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier.padding(SectionHeaderPadding),
     )
 }
@@ -318,7 +318,7 @@ private fun rowColors(
 
 @Composable
 private fun groupedContainerColor(shape: Shape): Color =
-    if (shape == RectangleShape) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh
+    if (shape == RectangleShape) Color.Transparent else MaterialTheme.colorScheme.surfaceContainer
 
 private fun rowHorizontalPadding(shape: Shape): Dp = if (shape == RectangleShape) RowHorizontalPadding else GroupedRowHorizontalPadding
 

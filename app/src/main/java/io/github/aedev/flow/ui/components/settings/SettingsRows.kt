@@ -164,7 +164,7 @@ private fun InfoRow(
         modifier = Modifier.dpadFocusStop(shape),
         verticalAlignment = Alignment.CenterVertically,
         shapes = ListItemDefaults.shapes(shape = shape),
-        colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         leadingContent = icon?.let { { Icon(imageVector = it, contentDescription = null) } },
         supportingContent = value?.let { { Text(it) } },
     ) {

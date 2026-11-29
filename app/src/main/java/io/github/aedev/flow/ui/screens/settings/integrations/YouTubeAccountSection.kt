@@ -65,7 +65,7 @@ private fun YouTubeImportRow(shape: Shape) {
     SegmentedListItem(
         verticalAlignment = Alignment.CenterVertically,
         shapes = ListItemDefaults.shapes(shape = shape),
-        colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         leadingContent = { Icon(Icons.Outlined.CloudDownload, contentDescription = null) },
         supportingContent = {
             Text(
@@ -109,14 +109,14 @@ private fun YouTubeImportRow(shape: Shape) {
 private fun YouTubeAccountRow(shape: Shape) {
     val context = LocalContext.current
     val signedIn by YouTubeAccount.signedIn.collectAsStateWithLifecycle()
-    var account by remember { mutableStateOf<AccountInfo?>(null) }
-    LaunchedEffect(signedIn) { account = if (signedIn) YouTube.accountInfo().getOrNull() else null }
+    val account by YouTubeAccount.info.collectAsStateWithLifecycle()
+    LaunchedEffect(signedIn) { if (signedIn && account == null) AccountSync.refreshInfo() }
     val signIn = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { }
 
     SegmentedListItem(
         verticalAlignment = Alignment.CenterVertically,
         shapes = ListItemDefaults.shapes(shape = shape),
-        colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         leadingContent = {
             val avatar = account?.thumbnailUrl
             if (avatar != null) {

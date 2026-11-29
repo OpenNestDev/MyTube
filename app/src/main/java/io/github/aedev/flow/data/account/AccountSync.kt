@@ -1,5 +1,6 @@
 package io.github.aedev.flow.data.account
 
+import io.github.aedev.flow.innertube.YouTube
 import io.github.aedev.flow.data.profile.ProfileFiles
 import io.github.aedev.flow.data.local.VideoHistoryEntry
 import io.github.aedev.flow.data.local.ViewHistory
@@ -44,10 +45,19 @@ object AccountSync {
      * Brings the account's library into MyTube without being asked: right after sign-in ([force]) and
      * on app start at most every [AUTO_SYNC_EVERY_MS]. Runs in the background; failures are logged.
      */
+    /** Fetches the account's name, email and avatar for the dock, the You page and Settings. */
+    fun refreshInfo() {
+        if (!YouTubeAccount.signedIn.value) return
+        scope.launch {
+            YouTube.accountInfo().onSuccess { YouTubeAccount.info.value = it }.onFailure { Log.w(TAG, "Account info: ${it.message}") }
+        }
+    }
+
     fun autoSync(
         context: Context,
         force: Boolean = false,
     ) {
+        refreshInfo()
         if (!YouTubeAccount.signedIn.value) return
         val app = context.applicationContext
         val prefs = app.getSharedPreferences(ProfileFiles.sharedPreferencesName(app, "youtube_account_sync"), Context.MODE_PRIVATE)
@@ -88,6 +98,7 @@ object AccountSync {
         if (searchesImported || !YouTubeAccount.signedIn.value) return
         searchesImported = true
         val searches = YouTubeAccountApi.recentSearches().onFailure { Log.w(TAG, "Search history not imported: ${it.message}") }.getOrNull() ?: return
+        Log.i(TAG, "Account search history: ${searches.size} recent searches")
         val newest = System.currentTimeMillis() - 1_000L
         history.importSearches(
             searches.mapIndexed { index, query -> SearchHistoryItem(query = query, timestamp = newest - index) },

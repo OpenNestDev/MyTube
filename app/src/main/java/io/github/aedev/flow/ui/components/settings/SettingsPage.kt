@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui.components.settings
 
+import io.github.aedev.flow.ui.components.shared.MyTubePageHeader
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,14 +30,15 @@ import androidx.compose.ui.unit.dp
 import io.github.aedev.flow.ui.components.layout.LocalFlowBottomInsets
 import io.github.aedev.flow.ui.components.layout.floatAboveBottomChrome
 import io.github.aedev.flow.ui.components.layout.flowBottomContentPadding
-import io.github.aedev.flow.ui.components.layout.topbar.FlowGlobalActionsMode
-import io.github.aedev.flow.ui.components.layout.topbar.FlowTopBar
 import io.github.aedev.flow.ui.components.shared.FlowMaxContentWidth
 import io.github.aedev.flow.ui.components.shared.LocalDpadNavigation
 import kotlinx.coroutines.flow.first
 
 internal val SettingsMaxContentWidth = FlowMaxContentWidth
 internal val SettingsHorizontalPadding = 16.dp
+
+private const val PAGE_HEADER_KEY = "settings.page_header"
+private const val PAGE_CUSTOM_HEADER_KEY = "settings.page_custom_header"
 private val SettingsBottomSpacing = 32.dp
 private const val HIGHLIGHT_VISIBLE_OFFSET_PX = -160
 
@@ -82,15 +84,7 @@ fun SettingsPage(
         modifier = modifier,
         contentWindowInsets = WindowInsets(0.dp),
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            FlowTopBar(
-                title = title,
-                subtitle = subtitle,
-                onBack = onBack,
-                actions = actions,
-                globalActions = FlowGlobalActionsMode.None,
-            )
-        },
+
         snackbarHost = {
             snackbarHostState?.let { SnackbarHost(it, Modifier.floatAboveBottomChrome(LocalFlowBottomInsets.current)) }
         },
@@ -101,9 +95,6 @@ fun SettingsPage(
                     .fillMaxSize()
                     .padding(padding),
         ) {
-            if (header != null) {
-                SettingsColumnFrame(Modifier.padding(horizontal = SettingsHorizontalPadding)) { header() }
-            }
             val onTv = LocalDpadNavigation.current
             CompositionLocalProvider(LocalSettingsHighlight provides highlight) {
                 LazyColumn(
@@ -114,6 +105,16 @@ fun SettingsPage(
                         PaddingValues(bottom = flowBottomContentPadding(SettingsBottomSpacing)),
                 ) {
                     keys.reset()
+                    // MyTube: OpenTune's page top, a round back button and a large title that scroll with the page.
+                    item(key = keys.add(PAGE_HEADER_KEY)) {
+                        SettingsColumnFrame { MyTubePageHeader(title = title, onBack = onBack, subtitle = subtitle, actions = actions) }
+                    }
+                    // A page's own header (Settings' search field) sits under the title, as OpenTune's does.
+                    if (header != null) {
+                        item(key = keys.add(PAGE_CUSTOM_HEADER_KEY)) {
+                            SettingsColumnFrame(Modifier.padding(horizontal = SettingsHorizontalPadding)) { header() }
+                        }
+                    }
                     SettingsListScope(this, keys, onTv = onTv).content()
                 }
             }

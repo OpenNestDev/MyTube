@@ -309,6 +309,7 @@ dependencies {
     // --- Image Loading ---
     implementation(libs.coil.compose)
     implementation(libs.haze)
+    implementation(libs.androidx.ui.text.google.fonts)
     implementation(libs.haze.blur)
     implementation(libs.haze.blur.materials)
     implementation(libs.compose.reorderable)

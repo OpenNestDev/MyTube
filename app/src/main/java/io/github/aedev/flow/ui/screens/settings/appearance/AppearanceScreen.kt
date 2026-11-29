@@ -334,4 +334,5 @@ private fun fontLabel(font: AppFontSelection): String =
         AppFont.CONDENSED -> stringResource(R.string.font_condensed)
         AppFont.SERIF -> stringResource(R.string.font_serif)
         AppFont.CUSTOM -> font.customName?.takeIf { it.isNotBlank() } ?: stringResource(R.string.font_custom)
+        else -> font.font.googleName ?: font.font.name.lowercase().replaceFirstChar(Char::titlecase)
     }

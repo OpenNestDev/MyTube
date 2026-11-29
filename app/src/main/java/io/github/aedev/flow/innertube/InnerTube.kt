@@ -326,9 +326,20 @@ class InnerTube {
             parameter("hl", locale.hl)
             parameter("gl", locale.gl)
             parameter("q", query)
+            if (query.isEmpty()) {
+                // A zero-prefix request, as youtube.com sends when its empty search box is focused:
+                // signed in, it is the one place the account's recent searches still come back from.
+                parameter("cp", 0)
+                parameter("xhr", "t")
+                parameter("gs_ri", "youtube")
+            }
             userAgent(YouTubeClient.WEB.userAgent)
             // MyTube: signed in, suggestions are the account's, past searches included, as on youtube.com.
-            cookie?.let { header("cookie", it) }
+            cookie?.let {
+                header("cookie", it)
+                header("Origin", YouTubeClient.ORIGIN_YOUTUBE)
+                header("Referer", YouTubeClient.REFERER_YOUTUBE)
+            }
         }
 
     private suspend fun webBrowse(

@@ -1,5 +1,6 @@
 package io.github.aedev.flow.data.account
 
+import io.github.aedev.flow.innertube.models.AccountInfo
 import android.content.Context
 import io.github.aedev.flow.data.profile.ProfileFiles
 import io.github.aedev.flow.innertube.YouTube
@@ -25,6 +26,9 @@ object YouTubeAccount {
 
     private val _signedIn = MutableStateFlow(false)
     val signedIn: StateFlow<Boolean> = _signedIn.asStateFlow()
+
+    /** The signed-in account's name, email and avatar once fetched; null signed out or before then. */
+    val info = MutableStateFlow<AccountInfo?>(null)
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(ProfileFiles.sharedPreferencesName(context, PREFS_NAME), Context.MODE_PRIVATE)
@@ -83,6 +87,7 @@ object YouTubeAccount {
         YouTube.dataSyncId = session?.let { dataSyncId?.let(::onBehalfOfUser) }
         YouTube.useLoginForBrowse = session != null
         _signedIn.value = session != null
+        if (session == null) info.value = null
     }
 
     /**

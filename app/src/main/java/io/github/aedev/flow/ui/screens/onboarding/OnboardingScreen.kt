@@ -124,7 +124,7 @@ fun OnboardingScreen(
             containerColor = Color.Transparent,
             contentWindowInsets = WindowInsets(0.dp),
             snackbarHost = { SnackbarHost(snackbarHostState) },
-            topBar = { OnboardingTopBar(step = state.step, onSkip = viewModel::next) },
+            topBar = { OnboardingTopBar(step = state.step, onSkip = viewModel::next, onBack = { viewModel.back() }) },
             bottomBar = {
                 val besideList = LocalWindowSizeClass.current.isExpandedWidth && state.step.showsProgress
                 Box(Modifier.fillMaxWidth(), contentAlignment = if (besideList) Alignment.CenterEnd else Alignment.Center) {

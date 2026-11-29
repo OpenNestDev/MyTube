@@ -91,7 +91,7 @@ internal class FlowNavTransitions(
         when (kind()) {
             NavTransitionKind.NONE -> EnterTransition.None
             NavTransitionKind.TAB -> fadeIn(NavigationMotion.TabFadeIn)
-            NavTransitionKind.PAGE -> slideIntoContainer(SlideDirection.Start, pageSlide())
+            NavTransitionKind.PAGE -> pageIn(SlideDirection.Start)
         }
     }
 
@@ -99,7 +99,7 @@ internal class FlowNavTransitions(
         when (kind()) {
             NavTransitionKind.NONE -> ExitTransition.None
             NavTransitionKind.TAB -> fadeOut(NavigationMotion.TabFadeOut)
-            NavTransitionKind.PAGE -> slideOutOfContainer(SlideDirection.Start, pageSlide()) { it / UNDERNEATH_SHARE }
+            NavTransitionKind.PAGE -> pageOut(SlideDirection.Start)
         }
     }
 
@@ -107,7 +107,7 @@ internal class FlowNavTransitions(
         when (kind()) {
             NavTransitionKind.NONE -> EnterTransition.None
             NavTransitionKind.TAB -> fadeIn(NavigationMotion.TabFadeIn)
-            NavTransitionKind.PAGE -> slideIntoContainer(SlideDirection.End, pageSlide()) { it / UNDERNEATH_SHARE }
+            NavTransitionKind.PAGE -> pageIn(SlideDirection.End)
         }
     }
 
@@ -115,9 +115,25 @@ internal class FlowNavTransitions(
         when (kind()) {
             NavTransitionKind.NONE -> ExitTransition.None
             NavTransitionKind.TAB -> fadeOut(NavigationMotion.TabFadeOut)
-            NavTransitionKind.PAGE -> slideOutOfContainer(SlideDirection.End, pageSlide())
+            NavTransitionKind.PAGE -> pageOut(SlideDirection.End)
         }
     }
+
+    // MyTube: pages move along a short shared axis and cross-fade, rather than sliding the whole width:
+    // quicker to read, and far less of both pages is redrawn while it runs. Reduced motion keeps the brisk slide.
+    private fun AnimatedContentTransitionScope<NavBackStackEntry>.pageIn(direction: SlideDirection): EnterTransition =
+        if (reducedMotion()) {
+            slideIntoContainer(direction, pageSlide())
+        } else {
+            slideIntoContainer(direction, NavigationMotion.PageAxisSlide) { it / PAGE_AXIS_SHARE } + fadeIn(NavigationMotion.PageAxisFadeIn)
+        }
+
+    private fun AnimatedContentTransitionScope<NavBackStackEntry>.pageOut(direction: SlideDirection): ExitTransition =
+        if (reducedMotion()) {
+            slideOutOfContainer(direction, pageSlide()) { it / UNDERNEATH_SHARE }
+        } else {
+            slideOutOfContainer(direction, NavigationMotion.PageAxisSlide) { it / PAGE_AXIS_SHARE } + fadeOut(NavigationMotion.PageAxisFadeOut)
+        }
 
     // A back gesture seeks these by its progress, so every part shares one linear duration and
     // follows the finger; a spring's open-ended duration let the fades finish a quarter of the way
@@ -143,3 +159,6 @@ internal class FlowNavTransitions(
 
 private const val PREDICTIVE_BACK_DURATION_MS = 300
 private const val UNDERNEATH_SHARE = 4
+
+/** How far a page moves in the shared-axis change: a tenth of the width. */
+private const val PAGE_AXIS_SHARE = 10

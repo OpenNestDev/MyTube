@@ -279,7 +279,7 @@ private fun CustomThemeRow(
         onClick = onEdit,
         verticalAlignment = Alignment.CenterVertically,
         shapes = ListItemDefaults.shapes(shape = shape),
-        colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         leadingContent = { ThemeSwatchTile(swatch) },
         supportingContent = {
             Text(stringResource(if (inUse) R.string.settings_custom_theme_in_use else R.string.settings_custom_theme_card_description))

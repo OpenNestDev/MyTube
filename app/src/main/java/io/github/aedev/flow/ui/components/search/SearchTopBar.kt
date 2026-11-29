@@ -52,13 +52,7 @@ fun SearchTopBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(ItemSpacing),
     ) {
-        IconButton(onClick = onBack) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                contentDescription = stringResource(R.string.btn_back),
-            )
-        }
-
+        // MyTube: OpenTune's search bar, one pill holding the back arrow, the query and the mic.
         FlowSearchField(
             state = textFieldState,
             placeholder = stringResource(R.string.search_videos_channels_placeholder),
@@ -67,16 +61,26 @@ fun SearchTopBar(
             focusRequester = focusRequester,
             onFieldFocused = onFieldFocused,
             privateKeyboard = privateKeyboard,
+            leadingIcon = {
+                IconButton(onClick = onBack) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                        contentDescription = stringResource(R.string.btn_back),
+                    )
+                }
+            },
+            trailingContent =
+                onVoiceSearch?.let { voice ->
+                    {
+                        IconButton(onClick = voice) {
+                            Icon(
+                                imageVector = Icons.Rounded.Mic,
+                                contentDescription = stringResource(R.string.voice_search_cd),
+                            )
+                        }
+                    }
+                },
         )
-
-        if (onVoiceSearch != null) {
-            IconButton(onClick = onVoiceSearch) {
-                Icon(
-                    imageVector = Icons.Rounded.Mic,
-                    contentDescription = stringResource(R.string.voice_search_cd),
-                )
-            }
-        }
 
         actions?.invoke()
     }

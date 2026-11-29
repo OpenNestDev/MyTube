@@ -201,8 +201,9 @@ fun PlayerProgressSlider(
                 color = if (isEmphasized) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
                 fontWeight = if (isEmphasized) FontWeight.Bold else FontWeight.Medium,
             )
+            // MyTube: what is left, as OpenTune shows it ("-2:16").
             Text(
-                formatTime(duration),
+                "-" + formatTime((duration - displayedPositionMs).coerceAtLeast(0L)),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
                 fontWeight = FontWeight.Medium,

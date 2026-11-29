@@ -161,8 +161,8 @@ private fun SearchHistoryHeader(onClearHistory: () -> Unit) {
     ) {
         Text(
             text = stringResource(R.string.recent_searches),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
         )
         TextButton(onClick = { confirming = true }) {
             Text(stringResource(R.string.clear_search_history))

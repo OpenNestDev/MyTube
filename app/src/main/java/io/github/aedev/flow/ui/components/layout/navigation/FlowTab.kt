@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.components.layout.navigation
 
+import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Download
@@ -42,7 +44,8 @@ enum class FlowTab(
     Shorts(1, "shorts", R.string.nav_shorts),
     Music(2, "music", R.string.nav_music),
     Subscriptions(3, "subscriptions", R.string.nav_subs),
-    Library(4, "library", R.string.nav_library),
+    // MyTube: YouTube's "You" tab, the profile and the library in one place.
+    Library(4, "library", R.string.nav_you),
     Search(5, "search", R.string.nav_search),
     Explore(6, "categories", R.string.nav_explore),
     Downloads(7, DOWNLOADS_TAB_ROUTE, R.string.nav_downloads),
@@ -60,7 +63,7 @@ fun FlowTab.icon(selected: Boolean): ImageVector =
         FlowTab.Shorts -> ImageVector.vectorResource(if (selected) R.drawable.ic_shorts_filled else R.drawable.ic_shorts)
         FlowTab.Music -> if (selected) Icons.Filled.MusicNote else Icons.Outlined.MusicNote
         FlowTab.Subscriptions -> if (selected) Icons.Filled.Subscriptions else Icons.Outlined.Subscriptions
-        FlowTab.Library -> if (selected) Icons.Filled.VideoLibrary else Icons.Outlined.VideoLibrary
+        FlowTab.Library -> if (selected) Icons.Filled.AccountCircle else Icons.Outlined.AccountCircle
         FlowTab.Search -> if (selected) Icons.Filled.Search else Icons.Outlined.Search
         FlowTab.Explore -> if (selected) Icons.Filled.Explore else Icons.Outlined.Explore
         FlowTab.Downloads -> if (selected) Icons.Filled.Download else Icons.Outlined.Download

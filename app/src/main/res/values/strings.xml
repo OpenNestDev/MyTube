@@ -5554,4 +5554,21 @@
     <string name="onboarding_value_look">Glass blur and AMOLED black</string>
     <string name="settings_nav_style_dock">Dock</string>
     <string name="youtube_import_running">Importing from your YouTube account…</string>
+    <string name="font_light">Light</string>
+    <string name="font_medium">Medium</string>
+    <string name="font_black">Black</string>
+    <string name="font_monospace">Monospace</string>
+    <string name="font_casual">Casual</string>
+    <string name="font_cursive">Cursive</string>
+    <string name="font_inter" translatable="false">Inter</string>
+    <string name="font_poppins" translatable="false">Poppins</string>
+    <string name="font_montserrat" translatable="false">Montserrat</string>
+    <string name="font_nunito" translatable="false">Nunito</string>
+    <string name="font_lexend" translatable="false">Lexend</string>
+    <string name="font_outfit" translatable="false">Outfit</string>
+    <string name="font_manrope" translatable="false">Manrope</string>
+    <string name="font_space_grotesk" translatable="false">Space Grotesk</string>
+    <string name="font_rubik" translatable="false">Rubik</string>
+    <string name="font_roboto_slab" translatable="false">Roboto Slab</string>
+    <string name="nav_you">You</string>
 </resources>

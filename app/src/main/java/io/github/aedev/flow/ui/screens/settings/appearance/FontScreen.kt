@@ -105,6 +105,22 @@ private val builtInFonts =
         AppFont.SYSTEM to R.string.font_system_default,
         AppFont.CONDENSED to R.string.font_condensed,
         AppFont.SERIF to R.string.font_serif,
+        AppFont.LIGHT to R.string.font_light,
+        AppFont.MEDIUM to R.string.font_medium,
+        AppFont.BLACK to R.string.font_black,
+        AppFont.MONOSPACE to R.string.font_monospace,
+        AppFont.CASUAL to R.string.font_casual,
+        AppFont.CURSIVE to R.string.font_cursive,
+        AppFont.INTER to R.string.font_inter,
+        AppFont.POPPINS to R.string.font_poppins,
+        AppFont.MONTSERRAT to R.string.font_montserrat,
+        AppFont.NUNITO to R.string.font_nunito,
+        AppFont.LEXEND to R.string.font_lexend,
+        AppFont.OUTFIT to R.string.font_outfit,
+        AppFont.MANROPE to R.string.font_manrope,
+        AppFont.SPACE_GROTESK to R.string.font_space_grotesk,
+        AppFont.RUBIK to R.string.font_rubik,
+        AppFont.ROBOTO_SLAB to R.string.font_roboto_slab,
     )
 
 /** A sample in each type role, drawn with the app's own typography so it changes the moment the font does. */

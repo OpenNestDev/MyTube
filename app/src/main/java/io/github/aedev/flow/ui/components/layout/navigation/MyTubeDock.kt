@@ -1,5 +1,9 @@
 package io.github.aedev.flow.ui.components.layout.navigation
 
+import io.github.aedev.flow.data.account.YouTubeAccount
+import coil3.compose.AsyncImage
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -100,15 +104,26 @@ internal fun MyTubeDock(
     val accent = colors.primary
     val haptics = LocalHapticFeedback.current
     var menuOpen by remember { mutableStateOf(false) }
+    // The You tab wears the account's own picture, as on YouTube.
+    val avatar = YouTubeAccount.info.collectAsStateWithLifecycle().value?.thumbnailUrl
     // 0 the full dock, 1 shrunk to its icons: one spring every piece reads, so a scroll that changes its
     // mind half way just turns it around.
     val fold by animateFloatAsState(if (compact) 1f else 0f, spring(dampingRatio = 0.9f, stiffness = 380f), label = "dockFold")
 
-    BoxWithConstraints(
+    // The outer box never changes size: the app reads the bar's height to pad every page, and a dock
+    // that shrank in place made each page lay itself out again on every frame of the fold, which is
+    // what lagged scrolling Home and switching tabs. Only the pill inside animates.
+    Box(
         modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = DockGap + 4.dp + DockShrinkSides * fold, vertical = DockGap)
+            .padding(vertical = DockGap)
+            .height(DockHeight),
+        contentAlignment = Alignment.BottomCenter,
+    ) {
+    BoxWithConstraints(
+        Modifier
+            .padding(horizontal = DockGap + 4.dp + DockShrinkSides * fold)
             .height(DockHeight - (DockHeight - DockCompactHeight) * fold),
     ) {
         val slot = (maxWidth - DockInset * 2) / slots.coerceAtLeast(1)
@@ -156,6 +171,7 @@ internal fun MyTubeDock(
                         selected = selected,
                         modifier = Modifier.width(slot).fillMaxHeight(),
                         collapse = { fold },
+                        avatarUrl = avatar.takeIf { tab == FlowTab.Library },
                     ) {
                         if (!selected) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
                         onTabSelected(tab)
@@ -182,6 +198,7 @@ internal fun MyTubeDock(
             }
         }
     }
+    }
 }
 
 /** One tab: its icon over its name, in the accent while open and lifted a little; pressed, it gives a little. */
@@ -192,6 +209,7 @@ private fun DockItem(
     selected: Boolean,
     modifier: Modifier,
     collapse: () -> Float,
+    avatarUrl: String? = null,
     onClick: () -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -223,17 +241,24 @@ private fun DockItem(
         verticalArrangement = Arrangement.Center,
     ) {
         // Shrinking, the icon drops to the middle as the name fades and sinks away.
-        Icon(
-            icon,
-            contentDescription = null,
-            tint = tint,
-            modifier =
-                Modifier.size(DockIconSize).graphicsLayer {
-                    scaleX = scale
-                    scaleY = scale
-                    translationY = 8.dp.toPx() * collapse()
-                },
-        )
+        val iconMotion =
+            Modifier.size(DockIconSize).graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+                translationY = 8.dp.toPx() * collapse()
+            }
+        if (avatarUrl != null) {
+            AsyncImage(
+                model = avatarUrl,
+                contentDescription = null,
+                modifier =
+                    iconMotion
+                        .clip(CircleShape)
+                        .then(if (selected) Modifier.border(1.5.dp, tint, CircleShape) else Modifier),
+            )
+        } else {
+            Icon(icon, contentDescription = null, tint = tint, modifier = iconMotion)
+        }
         Text(
             label,
             modifier =

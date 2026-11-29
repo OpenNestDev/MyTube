@@ -33,6 +33,10 @@ class ShortsPlayerPool private constructor() {
     companion object {
         private const val TAG = "ShortsPlayerPool"
         private const val POOL_SIZE = 3
+
+        // Past the tab change (a 150 ms crossfade) and its first frames, then one decoder per step.
+        private const val DEFERRED_RELEASE_MS = 450L
+        private const val DEFERRED_RELEASE_STEP_MS = 150L
         private val MovieAudio =
             AudioAttributes
                 .Builder()
@@ -90,6 +94,7 @@ class ShortsPlayerPool private constructor() {
     }
 
     private val sharedCache = ShortsSharedCache()
+    private val releaseHandler = android.os.Handler(android.os.Looper.getMainLooper())
     private var preferredAudioLanguage: String = "original"
     private var shortsPlaybackMode: String = "loop"
     private var basePlaybackSpeed: Float = 1f
@@ -561,11 +566,20 @@ class ShortsPlayerPool private constructor() {
         mediaSession = null
         audioEffects?.release()
         audioEffects = null
-        for (i in 0 until POOL_SIZE) {
-            players[i]?.stop()
-            players[i]?.release()
-            players[i] = null
-            slots.clear(i)
+        // ExoPlayer.release() blocks this thread until its playback thread lets go of the decoders, and the
+        // whole pool released here froze the switch away from Shorts. Each player is silenced and taken off
+        // the screen now, and released once the next screen has drawn, one per step.
+        val retiring =
+            (0 until POOL_SIZE).mapNotNull { i ->
+                players[i]?.also {
+                    it.playWhenReady = false
+                    it.clearVideoSurface()
+                    players[i] = null
+                    slots.clear(i)
+                }
+            }
+        retiring.forEachIndexed { n, player ->
+            releaseHandler.postDelayed({ player.release() }, DEFERRED_RELEASE_MS + n * DEFERRED_RELEASE_STEP_MS)
         }
         dataSourceFactory = null
         isInitialized = false
