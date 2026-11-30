@@ -180,6 +180,7 @@ fun SettingsGroupScope.option(
     onClick: () -> Unit,
     supportingText: String? = null,
     enabled: Boolean = true,
+    labelFontFamily: androidx.compose.ui.text.font.FontFamily? = null,
 ) = row(key) { shape ->
     FlowSelectionRow(
         title = label,
@@ -188,6 +189,7 @@ fun SettingsGroupScope.option(
         onClick = onClick,
         enabled = enabled,
         shape = shape,
+        titleFontFamily = labelFontFamily,
     )
 }
 

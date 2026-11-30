@@ -90,7 +90,7 @@ internal class FlowNavTransitions(
     val enter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
         when (kind()) {
             NavTransitionKind.NONE -> EnterTransition.None
-            NavTransitionKind.TAB -> fadeIn(NavigationMotion.TabFadeIn)
+            NavTransitionKind.TAB -> EnterTransition.None // MyTube: tabs switch at once, as YouTube's do
             NavTransitionKind.PAGE -> pageIn(SlideDirection.Start)
         }
     }
@@ -98,7 +98,7 @@ internal class FlowNavTransitions(
     val exit: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
         when (kind()) {
             NavTransitionKind.NONE -> ExitTransition.None
-            NavTransitionKind.TAB -> fadeOut(NavigationMotion.TabFadeOut)
+            NavTransitionKind.TAB -> ExitTransition.None
             NavTransitionKind.PAGE -> pageOut(SlideDirection.Start)
         }
     }
@@ -106,7 +106,7 @@ internal class FlowNavTransitions(
     val popEnter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
         when (kind()) {
             NavTransitionKind.NONE -> EnterTransition.None
-            NavTransitionKind.TAB -> fadeIn(NavigationMotion.TabFadeIn)
+            NavTransitionKind.TAB -> EnterTransition.None // MyTube: tabs switch at once, as YouTube's do
             NavTransitionKind.PAGE -> pageIn(SlideDirection.End)
         }
     }
@@ -114,7 +114,7 @@ internal class FlowNavTransitions(
     val popExit: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
         when (kind()) {
             NavTransitionKind.NONE -> ExitTransition.None
-            NavTransitionKind.TAB -> fadeOut(NavigationMotion.TabFadeOut)
+            NavTransitionKind.TAB -> ExitTransition.None
             NavTransitionKind.PAGE -> pageOut(SlideDirection.End)
         }
     }

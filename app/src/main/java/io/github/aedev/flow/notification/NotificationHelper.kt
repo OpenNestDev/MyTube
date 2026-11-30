@@ -268,7 +268,7 @@ object NotificationHelper {
         val contentText = if (total > 0) "$current / $total" else "Starting…"
         val builder =
             NotificationCompat
-                .Builder(context, CHANNEL_IMPORTS)
+                .Builder(context, CHANNEL_IMPORTS).setColor(io.github.aedev.flow.ui.theme.ThemeAccent.argb(context))
                 .setSmallIcon(R.drawable.ic_notification_logo)
                 .setContentTitle(context.getString(R.string.notification_importing, label))
                 .setContentText(contentText)
@@ -297,7 +297,7 @@ object NotificationHelper {
         NotificationManagerCompat.from(context).cancel(NOTIFICATION_IMPORT_PROGRESS)
         val builder =
             NotificationCompat
-                .Builder(context, CHANNEL_IMPORTS)
+                .Builder(context, CHANNEL_IMPORTS).setColor(io.github.aedev.flow.ui.theme.ThemeAccent.argb(context))
                 .setSmallIcon(R.drawable.ic_notification_logo)
                 .setContentTitle(context.getString(R.string.notification_import_complete))
                 .setContentText(message ?: context.getString(R.string.notification_imported, count, label.lowercase()))
@@ -350,7 +350,7 @@ object NotificationHelper {
 
         val builder =
             NotificationCompat
-                .Builder(context, CHANNEL_DOWNLOADS)
+                .Builder(context, CHANNEL_DOWNLOADS).setColor(io.github.aedev.flow.ui.theme.ThemeAccent.argb(context))
                 .setSmallIcon(R.drawable.ic_notification_logo)
                 .setContentTitle(context.getString(R.string.notification_downloading, videoTitle))
                 .setContentText(contentText)
@@ -400,7 +400,7 @@ object NotificationHelper {
 
         val builder =
             NotificationCompat
-                .Builder(context, CHANNEL_DOWNLOADS)
+                .Builder(context, CHANNEL_DOWNLOADS).setColor(io.github.aedev.flow.ui.theme.ThemeAccent.argb(context))
                 .setSmallIcon(R.drawable.ic_notification_logo)
                 .setContentTitle(context.getString(R.string.notification_download_complete))
                 .setContentText(videoTitle)
@@ -451,7 +451,7 @@ object NotificationHelper {
 
         val notification =
             NotificationCompat
-                .Builder(context, CHANNEL_DOWNLOADS)
+                .Builder(context, CHANNEL_DOWNLOADS).setColor(io.github.aedev.flow.ui.theme.ThemeAccent.argb(context))
                 .setSmallIcon(R.drawable.ic_notification_logo)
                 .setContentTitle(context.getString(R.string.notification_download_failed))
                 .setContentText(videoTitle)
@@ -501,7 +501,7 @@ object NotificationHelper {
 
         val notification =
             NotificationCompat
-                .Builder(context, newVersionChannel(context))
+                .Builder(context, newVersionChannel(context)).setColor(io.github.aedev.flow.ui.theme.ThemeAccent.argb(context))
                 .setSmallIcon(R.drawable.ic_notification_logo)
                 .setContentTitle(context.getString(R.string.notification_update_available, release.version))
                 .setContentText(context.getString(R.string.notification_tap_to_update))
@@ -540,7 +540,7 @@ object NotificationHelper {
         val text = context.getString(R.string.linked_join_notification_text, name)
         val notification =
             NotificationCompat
-                .Builder(context, CHANNEL_GENERAL)
+                .Builder(context, CHANNEL_GENERAL).setColor(io.github.aedev.flow.ui.theme.ThemeAccent.argb(context))
                 .setSmallIcon(R.drawable.ic_notification_logo)
                 .setContentTitle(context.getString(R.string.linked_join_notification_title))
                 .setContentText(text)
@@ -580,7 +580,7 @@ object NotificationHelper {
 
         val notification =
             NotificationCompat
-                .Builder(context, CHANNEL_GENERAL)
+                .Builder(context, CHANNEL_GENERAL).setColor(io.github.aedev.flow.ui.theme.ThemeAccent.argb(context))
                 .setSmallIcon(R.drawable.ic_notification_logo)
                 .setContentTitle(title)
                 .setContentText(message)
@@ -621,7 +621,7 @@ object NotificationHelper {
 
         val notification =
             NotificationCompat
-                .Builder(context, CHANNEL_GENERAL)
+                .Builder(context, CHANNEL_GENERAL).setColor(io.github.aedev.flow.ui.theme.ThemeAccent.argb(context))
                 .setSmallIcon(R.drawable.ic_notification_logo)
                 .setContentTitle(context.getString(R.string.notification_watch_later_reminder))
                 .setContentText(videoTitle)
@@ -671,7 +671,7 @@ object NotificationHelper {
 
         val builder =
             NotificationCompat
-                .Builder(context, CHANNEL_REMINDERS)
+                .Builder(context, CHANNEL_REMINDERS).setColor(io.github.aedev.flow.ui.theme.ThemeAccent.argb(context))
                 .setSmallIcon(R.mipmap.ic_launcher)
                 .setContentTitle(title)
                 .setContentText(message)
@@ -717,7 +717,7 @@ object NotificationHelper {
         val liveText = context.getString(R.string.notification_channel_live, channelName, title)
         val builder =
             NotificationCompat
-                .Builder(context, CHANNEL_REMINDERS)
+                .Builder(context, CHANNEL_REMINDERS).setColor(io.github.aedev.flow.ui.theme.ThemeAccent.argb(context))
                 .setSmallIcon(R.drawable.ic_notification_logo)
                 .setContentTitle(context.getString(R.string.notification_video_live))
                 .setContentText(liveText)

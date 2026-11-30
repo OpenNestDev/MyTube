@@ -78,7 +78,7 @@ class DownloadNotifier
         /** The foreground notification: how much of the queue is moving, folded away beside a single download. */
         fun summary(active: Int): Notification =
             NotificationCompat
-                .Builder(context, CHANNEL_ID)
+                .Builder(context, CHANNEL_ID).setColor(io.github.aedev.flow.ui.theme.ThemeAccent.argb(context))
                 .setContentTitle(context.getString(R.string.notification_channel_downloads_name))
                 .setContentText(
                     if (active > 0) {
@@ -124,7 +124,7 @@ class DownloadNotifier
         ): Notification {
             val builder =
                 NotificationCompat
-                    .Builder(context, CHANNEL_ID)
+                    .Builder(context, CHANNEL_ID).setColor(io.github.aedev.flow.ui.theme.ThemeAccent.argb(context))
                     .setContentTitle(title)
                     .setSmallIcon(android.R.drawable.stat_sys_download)
                     .setOnlyAlertOnce(true)

@@ -69,7 +69,8 @@ const val MAX_DOWNLOAD_THREADS = 8
 const val DEFAULT_BACKGROUND_PLAY_ENABLED = true
 
 /** On until turned off: a swipe from recents has kept playback going since #1321. */
-const val DEFAULT_KEEP_PLAYING_AFTER_SWIPE = true
+// MyTube: clearing the app from Recents stops playback; Settings can still keep it playing.
+const val DEFAULT_KEEP_PLAYING_AFTER_SWIPE = false
 
 val DEFAULT_NAV_TAB_ORDER = listOf(0, 1, 2, 3, 4, 5, 6, 7)
 
@@ -1113,9 +1114,9 @@ class PlayerPreferences(
                 runCatching {
                     MusicPlayerBackgroundStyle.valueOf(
                         preferences[Keys.MUSIC_PLAYER_BACKGROUND_STYLE]
-                            ?: MusicPlayerBackgroundStyle.BLUR.name,
+                            ?: MusicPlayerBackgroundStyle.IMMERSIVE.name,
                     )
-                }.getOrDefault(MusicPlayerBackgroundStyle.BLUR)
+                }.getOrDefault(MusicPlayerBackgroundStyle.IMMERSIVE)
             }
 
     suspend fun setMusicPlayerBackgroundStyle(style: MusicPlayerBackgroundStyle) {
@@ -5254,7 +5255,7 @@ class PlayerPreferences(
 
     /** Whether lyrics in other scripts get a Latin-script line made on the device when the source has none. */
     val lyricsAutoRomanize: Flow<Boolean> =
-        context.playerPreferencesDataStore.data.map { it[Keys.LYRICS_AUTO_ROMANIZE] ?: false }
+        context.playerPreferencesDataStore.data.map { it[Keys.LYRICS_AUTO_ROMANIZE] ?: true }
 
     suspend fun setLyricsAutoRomanize(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { it[Keys.LYRICS_AUTO_ROMANIZE] = enabled }

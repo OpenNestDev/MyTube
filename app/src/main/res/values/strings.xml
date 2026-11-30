@@ -5571,4 +5571,20 @@
     <string name="font_rubik" translatable="false">Rubik</string>
     <string name="font_roboto_slab" translatable="false">Roboto Slab</string>
     <string name="nav_you">You</string>
+    <string name="search_youtube_placeholder">Search YouTube</string>
+    <string name="remove_from_search_history_question">Remove from search history?</string>
+    <!-- MyTube: launcher icons in each theme colour -->
+    <string name="icon_name_palette_orange">Orange</string>
+    <string name="icon_name_palette_amber">Amber</string>
+    <string name="icon_name_palette_yellow">Yellow</string>
+    <string name="icon_name_palette_lime">Lime</string>
+    <string name="icon_name_palette_green">Green</string>
+    <string name="icon_name_palette_teal">Teal</string>
+    <string name="icon_name_palette_cyan">Cyan</string>
+    <string name="icon_name_palette_blue">Blue</string>
+    <string name="icon_name_palette_indigo">Indigo</string>
+    <string name="icon_name_palette_purple">Purple</string>
+    <string name="icon_name_palette_pink">Pink</string>
+    <string name="icon_name_palette_gray">Gray</string>
+    <string name="music_settings_lyrics">Lyrics</string>
 </resources>

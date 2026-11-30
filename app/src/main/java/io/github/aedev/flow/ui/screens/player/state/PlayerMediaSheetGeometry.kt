@@ -194,7 +194,12 @@ internal fun rememberPlayerMediaSheetGeometry(
         playerHeightFractionOverride = sheetPlayerHeightFractionOverride,
         onProgressChange = updateMediaSheetProgress,
         coversPlayer = coversPlayer,
-        cropsVideo = progressDrivenMediaSheetResize && panelCropsVideo(videoAspectRatio),
+        // MyTube: decided by the video alone, not by whether a panel is open. Closed, the box already
+        // has the video's shape, so zoom and fit draw the same picture; switching the surface's resize
+        // mode as a panel opened or closed made the video flash.
+        cropsVideo =
+            adaptivePlayerSizeEnabled && !coversPlayer && !screenState.isFullscreen && !sheetsHostedBesideVideo &&
+                panelCropsVideo(videoAspectRatio),
     )
 }
 

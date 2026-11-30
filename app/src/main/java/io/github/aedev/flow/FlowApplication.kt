@@ -237,6 +237,7 @@ class FlowApplication :
         YouTubeAccount.restore(this)
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             AccountSync.autoSync(this@FlowApplication)
+            AccountSync.refreshRecentHistory(this@FlowApplication)
             try {
                 visitorIdentityStore.restore()?.let { restored ->
                     YouTube.visitorData = restored

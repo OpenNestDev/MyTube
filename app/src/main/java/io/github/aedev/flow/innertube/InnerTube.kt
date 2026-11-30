@@ -326,13 +326,6 @@ class InnerTube {
             parameter("hl", locale.hl)
             parameter("gl", locale.gl)
             parameter("q", query)
-            if (query.isEmpty()) {
-                // A zero-prefix request, as youtube.com sends when its empty search box is focused:
-                // signed in, it is the one place the account's recent searches still come back from.
-                parameter("cp", 0)
-                parameter("xhr", "t")
-                parameter("gs_ri", "youtube")
-            }
             userAgent(YouTubeClient.WEB.userAgent)
             // MyTube: signed in, suggestions are the account's, past searches included, as on youtube.com.
             cookie?.let {
@@ -952,9 +945,9 @@ class InnerTube {
     suspend fun accountWebGet(
         url: String,
         parameters: Map<String, String>,
-    ) {
+    ): io.ktor.client.statement.HttpResponse {
         checkNotNull(cookie) { "Sign in to YouTube first" }
-        httpClient.get(url) {
+        return httpClient.get(url) {
             headers {
                 append("X-Origin", YouTubeClient.ORIGIN_YOUTUBE)
                 append("Referer", YouTubeClient.REFERER_YOUTUBE)

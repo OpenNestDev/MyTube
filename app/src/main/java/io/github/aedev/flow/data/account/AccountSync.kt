@@ -4,9 +4,6 @@ import io.github.aedev.flow.innertube.YouTube
 import io.github.aedev.flow.data.profile.ProfileFiles
 import io.github.aedev.flow.data.local.VideoHistoryEntry
 import io.github.aedev.flow.data.local.ViewHistory
-import io.github.aedev.flow.data.local.SearchHistoryScope
-import io.github.aedev.flow.data.local.SearchHistoryRepository
-import io.github.aedev.flow.data.local.SearchHistoryItem
 import android.content.Context
 import android.util.Log
 import io.github.aedev.flow.data.local.ChannelSubscription
@@ -39,6 +36,20 @@ object AccountSync {
     }
 
     private const val AUTO_SYNC_EVERY_MS = 6 * 60 * 60 * 1000L
+    private const val FULL_HISTORY_PAGES = 8
+
+    /** The newest pages only: what was watched since last time, on this phone or any other. */
+    const val RECENT_HISTORY_PAGES = 2
+
+    /**
+     * Brings in what the account watched lately, from any device, every time the app starts (and on
+     * History's own request); the full library sync above stays on its slower schedule.
+     */
+    fun refreshRecentHistory(context: Context) {
+        if (!YouTubeAccount.signedIn.value) return
+        val app = context.applicationContext
+        scope.launch { importWatchHistory(app, RECENT_HISTORY_PAGES).onFailure { Log.w(TAG, "Recent history: ${it.message}") } }
+    }
     private const val KEY_LAST_SYNC = "last_account_sync"
 
     /**
@@ -87,24 +98,34 @@ object AccountSync {
 
     private const val WATCH_REPEAT_MS = 10 * 60 * 1000L
 
-    @Volatile
-    private var searchesImported = false
-
     /**
-     * Brings the account's recent YouTube searches into MyTube's search history, once per app start,
-     * newest at the top; ones already there are merged, not repeated.
+     * Copies the account's YouTube watch history into MyTube's, newest first. Rows already here keep
+     * their own progress, as bulkSaveHistoryEntries never overwrites one. Returns how many were read.
      */
-    suspend fun importSearchHistory(history: SearchHistoryRepository) {
-        if (searchesImported || !YouTubeAccount.signedIn.value) return
-        searchesImported = true
-        val searches = YouTubeAccountApi.recentSearches().onFailure { Log.w(TAG, "Search history not imported: ${it.message}") }.getOrNull() ?: return
-        Log.i(TAG, "Account search history: ${searches.size} recent searches")
-        val newest = System.currentTimeMillis() - 1_000L
-        history.importSearches(
-            searches.mapIndexed { index, query -> SearchHistoryItem(query = query, timestamp = newest - index) },
-            SearchHistoryScope.VIDEO,
-        )
-    }
+    suspend fun importWatchHistory(
+        context: Context,
+        pages: Int = FULL_HISTORY_PAGES,
+    ): Result<Int> =
+        YouTubeAccountApi.watchHistory(pages).map { watched ->
+            val now = System.currentTimeMillis()
+            ViewHistory.getInstance(context).bulkSaveHistoryEntries(
+                watched.mapIndexed { index, video ->
+                    VideoHistoryEntry(
+                        videoId = video.id,
+                        position = 0L,
+                        duration = video.duration * 1000L,
+                        timestamp = now - (index + 1) * 1_000L,
+                        title = video.title,
+                        thumbnailUrl = video.thumbnailUrl,
+                        channelName = video.channelName,
+                        channelId = video.channelId,
+                        isMusic = video.isMusic,
+                        isShort = video.isShort,
+                    )
+                },
+            )
+            watched.size
+        }
 
     data class ImportResult(
         val history: Int,
@@ -122,30 +143,7 @@ object AccountSync {
     ): ImportResult {
         val failures = mutableListOf<String>()
 
-        // Watch history, oldest-first timestamps under now so YouTube's order is kept; rows already
-        // here keep their own progress, as bulkSaveHistoryEntries never overwrites one.
-        val watched =
-            YouTubeAccountApi
-                .watchHistory()
-                .onFailure { failures += "history: ${it.message}" }
-                .getOrDefault(emptyList())
-        val now = System.currentTimeMillis()
-        ViewHistory.getInstance(context).bulkSaveHistoryEntries(
-            watched.mapIndexed { index, video ->
-                VideoHistoryEntry(
-                    videoId = video.id,
-                    position = 0L,
-                    duration = video.duration * 1000L,
-                    timestamp = now - (index + 1) * 1_000L,
-                    title = video.title,
-                    thumbnailUrl = video.thumbnailUrl,
-                    channelName = video.channelName,
-                    channelId = video.channelId,
-                    isMusic = video.isMusic,
-                    isShort = video.isShort,
-                )
-            },
-        )
+        val watched = importWatchHistory(context).onFailure { failures += "history: ${it.message}" }.getOrDefault(0)
 
         val channels =
             YouTubeAccountApi
@@ -204,6 +202,6 @@ object AccountSync {
             importedPlaylists++
         }
 
-        return ImportResult(watched.size, channels.size, newLikes.size, addedToWatchLater, importedPlaylists, failures)
+        return ImportResult(watched, channels.size, newLikes.size, addedToWatchLater, importedPlaylists, failures)
     }
 }

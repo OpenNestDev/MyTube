@@ -2,7 +2,8 @@
 
 package io.github.aedev.flow.ui.screens.search
 
-import io.github.aedev.flow.data.account.AccountSync
+import io.github.aedev.flow.data.account.YouTubeAccount
+import io.github.aedev.flow.innertube.YouTubeAccountApi
 import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -194,6 +195,8 @@ class SearchViewModel
             viewModelScope.launch {
                 if (privacyGate.allowsSearchHistory()) searchHistory.saveSearchQuery(query, filters = filters)
             }
+            // Signed in, the search itself went to YouTube as the account, which keeps it in the account's history.
+            refreshAccountHistory(afterMs = 1500)
         }
 
         fun clearSearch() {
@@ -208,7 +211,30 @@ class SearchViewModel
             viewModelScope.launch(PerformanceDispatcher.networkIO) { suggestionsRepository.warm() }
         }
 
-        val searchHistoryItems: Flow<List<SearchHistoryItem>> = searchHistory.getSearchHistoryFlow()
+        /** Signed in, the account's own searches from YouTube, as the official app lists them; null until they load. */
+        private val accountHistory = kotlinx.coroutines.flow.MutableStateFlow<List<SearchHistoryItem>?>(null)
+
+        /** Signed in, Search lists the account's searches (never this device's); signed out, this device's. */
+        val searchHistoryItems: Flow<List<SearchHistoryItem>> =
+            combine(YouTubeAccount.signedIn, searchHistory.getSearchHistoryFlow(), accountHistory) { signedIn, local, account ->
+                if (signedIn) account.orEmpty() else local
+            }
+
+        init {
+            refreshAccountHistory()
+        }
+
+        /** Reloads the account's searches; [afterMs] gives YouTube time to record one just made. */
+        fun refreshAccountHistory(afterMs: Long = 0) {
+            if (!YouTubeAccount.signedIn.value) return
+            viewModelScope.launch(PerformanceDispatcher.networkIO) {
+                kotlinx.coroutines.delay(afterMs)
+                YouTubeAccountApi
+                    .searchHistory()
+                    .onSuccess { queries -> accountHistory.value = queries.map { SearchHistoryItem(id = ACCOUNT_ID_PREFIX + it, query = it, timestamp = 0) } }
+                    .onFailure { android.util.Log.w("SearchHistory", "account history failed: ${it.message}") }
+            }
+        }
         val suggestionsEnabled: Flow<Boolean> = searchHistory.isSearchSuggestionsEnabledFlow()
         val gridMode: Flow<Boolean> = preferences.searchIsGridMode
         val shortsContentEnabled: Flow<Boolean> = preferences.shortsContentEnabled
@@ -224,10 +250,26 @@ class SearchViewModel
             }
 
         fun deleteHistoryItem(item: SearchHistoryItem) {
+            if (item.id.startsWith(ACCOUNT_ID_PREFIX)) {
+                accountHistory.value = accountHistory.value?.filterNot { it.id == item.id }
+                viewModelScope.launch(PerformanceDispatcher.networkIO) {
+                    YouTubeAccountApi.removeSearch(item.query)
+                    refreshAccountHistory(afterMs = 800)
+                }
+                return
+            }
             viewModelScope.launch { searchHistory.deleteSearchItem(item.id) }
         }
 
         fun clearSearchHistory() {
+            val account = accountHistory.value.orEmpty()
+            if (YouTubeAccount.signedIn.value && account.isNotEmpty()) {
+                accountHistory.value = emptyList()
+                viewModelScope.launch(PerformanceDispatcher.networkIO) {
+                    account.forEach { YouTubeAccountApi.removeSearch(it.query) }
+                    refreshAccountHistory(afterMs = 800)
+                }
+            }
             viewModelScope.launch { searchHistory.clearSearchHistory(SearchHistoryScope.VIDEO) }
             videoStats.onSearchHistoryCleared()
         }
@@ -249,7 +291,6 @@ class SearchViewModel
         // A search page opened for a query runs it once; a recreated process shows it again without
         // adding it to history a second time.
         init {
-            viewModelScope.launch { AccountSync.importSearchHistory(searchHistory) }
             savedState.get<String>(SEARCH_QUERY_ARG)?.takeIf(String::isNotBlank)?.let { query ->
                 val filters = searchFilterFromRouteArg(savedState.get<String>(SEARCH_FILTERS_ARG))
                 if (savedState.get<Boolean>(RAN_KEY) == true) {
@@ -265,3 +306,5 @@ class SearchViewModel
             const val RAN_KEY = "search_ran"
         }
     }
+
+private const val ACCOUNT_ID_PREFIX = "yt:"

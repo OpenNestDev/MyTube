@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Flow.Starting.Light.PaletteOrange">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_palette_orange</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.PaletteOrange">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_palette_orange</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.PaletteOrange">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_palette_orange</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.PaletteAmber">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_palette_amber</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.PaletteAmber">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_palette_amber</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.PaletteAmber">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_palette_amber</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.PaletteYellow">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_palette_yellow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.PaletteYellow">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_palette_yellow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.PaletteYellow">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_palette_yellow</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.PaletteLime">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_palette_lime</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.PaletteLime">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_palette_lime</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.PaletteLime">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_palette_lime</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.PaletteGreen">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_palette_green</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.PaletteGreen">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_palette_green</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.PaletteGreen">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_palette_green</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.PaletteTeal">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_palette_teal</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.PaletteTeal">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_palette_teal</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.PaletteTeal">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_palette_teal</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.PaletteCyan">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_palette_cyan</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.PaletteCyan">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_palette_cyan</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.PaletteCyan">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_palette_cyan</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.PaletteBlue">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_palette_blue</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.PaletteBlue">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_palette_blue</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.PaletteBlue">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_palette_blue</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.PaletteIndigo">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_palette_indigo</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.PaletteIndigo">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_palette_indigo</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.PaletteIndigo">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_palette_indigo</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.PalettePurple">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_palette_purple</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.PalettePurple">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_palette_purple</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.PalettePurple">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_palette_purple</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.PalettePink">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_palette_pink</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.PalettePink">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_palette_pink</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.PalettePink">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_palette_pink</item>
+    </style>
+    <style name="Theme.Flow.Starting.Light.PaletteGray">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_palette_gray</item>
+    </style>
+    <style name="Theme.Flow.Starting.Dark.PaletteGray">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_palette_gray</item>
+    </style>
+    <style name="Theme.Flow.Starting.Black.PaletteGray">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_palette_gray</item>
+    </style>
+</resources>

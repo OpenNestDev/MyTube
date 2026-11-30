@@ -48,6 +48,7 @@ internal fun SbSubmitSegmentDialog(
     var endError by remember { mutableStateOf(false) }
 
     BasicAlertDialog(onDismissRequest = onDismiss) {
+        io.github.aedev.flow.ui.components.shared.KeepImmersive()
         Surface(
             shape = AlertDialogDefaults.shape,
             color = AlertDialogDefaults.containerColor,

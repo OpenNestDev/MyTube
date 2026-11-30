@@ -104,6 +104,8 @@ internal fun computeDraggablePlayerGeometry(
     dockedBottomNavPad: Float? = null,
     dockedSideClearance: Float = 0f,
     dockedOnLeft: Boolean = true,
+    /** MyTube: the control bar docked under the floating video, kept on screen with it. */
+    miniBarHeight: Float = 0f,
 ): DraggablePlayerGeometry {
     // The size preference applies at every window size. It used to be overwritten with a constant
     // on anything large, which happened to equal the "small" option — so on a tablet the setting did
@@ -130,13 +132,13 @@ internal fun computeDraggablePlayerGeometry(
     val minY = statusBarHeight + topBarPad + margin
     val wideBottomNavPad = bottomNavPad
     val restingBottomNavPad = dockedBottomNavPad ?: bottomNavPad
-    val maxY = (screenHeight - miniHeight - restingBottomNavPad - margin).coerceAtLeast(minY)
+    val maxY = (screenHeight - miniHeight - miniBarHeight - restingBottomNavPad - margin).coerceAtLeast(minY)
 
     // A pinched size rests in its corner like the size setting does; only the widest size centres.
     val normalMiniWidth = miniBoxWidthFor(baseMiniWidth * if (isWideMode) 1f else currentSizeScale, clampedAspect)
     val normalMiniHeight = normalMiniWidth / clampedAspect
     val normalMaxX = (screenWidth - normalMiniWidth - margin).coerceAtLeast(margin)
-    val normalMaxY = (screenHeight - normalMiniHeight - restingBottomNavPad - margin).coerceAtLeast(minY)
+    val normalMaxY = (screenHeight - normalMiniHeight - miniBarHeight - restingBottomNavPad - margin).coerceAtLeast(minY)
     val normalTargetX =
         clearDockedBar(
             x = cornerTargetX(corner, minX = minX, maxX = normalMaxX),

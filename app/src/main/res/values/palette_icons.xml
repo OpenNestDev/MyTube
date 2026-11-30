@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MyTube: the launcher badge in each theme colour; the icon follows the app's palette. -->
+<resources>
+    <color name="icon_palette_orange">#F76B15</color>
+    <color name="icon_palette_amber">#FFB224</color>
+    <color name="icon_palette_yellow">#E2B203</color>
+    <color name="icon_palette_lime">#7CB518</color>
+    <color name="icon_palette_green">#30A46C</color>
+    <color name="icon_palette_teal">#12A594</color>
+    <color name="icon_palette_cyan">#05A2C2</color>
+    <color name="icon_palette_blue">#0090FF</color>
+    <color name="icon_palette_indigo">#3E63DD</color>
+    <color name="icon_palette_purple">#8E4EC6</color>
+    <color name="icon_palette_pink">#D6409F</color>
+    <color name="icon_palette_gray">#80838D</color>
+</resources>

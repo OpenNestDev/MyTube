@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.components.layout.topbar
 
+import io.github.aedev.flow.ui.components.shared.glassBlur
+import dev.chrisbanes.haze.hazeSource
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.rememberSplineBasedDecay
@@ -117,6 +119,7 @@ fun FlowScrollAwayLayout(
     val headerHeight =
         if (headerHeightPx > 0) with(density) { headerHeightPx.toDp() } else statusBarTop + TopAppBarDefaults.TopAppBarExpandedHeight
     val scrim = MaterialTheme.colorScheme.statusBarScrim
+    val glassOn = io.github.aedev.flow.ui.components.shared.LocalGlassBlur.current.enabled
     val ground = MaterialTheme.colorScheme.background
 
     Box(
@@ -126,10 +129,13 @@ fun FlowScrollAwayLayout(
                 .nestedScroll(behavior.nestedScrollConnection)
                 .drawWithContent {
                     drawContent()
-                    drawRect(scrim, size = Size(size.width, statusBarTopPx.toFloat()))
+                    // With glass on, the frosted status bar does this job; a scrim under it would darken it twice.
+                    if (!glassOn) drawRect(scrim, size = Size(size.width, statusBarTopPx.toFloat()))
                 },
     ) {
-        content(headerHeight)
+        // MyTube: as OpenTune's pages, the header is frosted glass and the page blurs as it scrolls beneath.
+        val pageHaze = if (glassOn) dev.chrisbanes.haze.rememberHazeState() else null
+        Box(if (pageHaze != null) Modifier.fillMaxSize().hazeSource(pageHaze) else Modifier.fillMaxSize()) { content(headerHeight) }
         Column(
             modifier =
                 Modifier
@@ -138,7 +144,7 @@ fun FlowScrollAwayLayout(
                         headerHeightPx = size.height
                         state.barState.heightOffsetLimit = -size.height.toFloat()
                     }.offset { IntOffset(0, state.barState.heightOffset.roundToInt()) }
-                    .background(ground),
+                    .then(if (pageHaze != null) Modifier.glassBlur(ground, source = pageHaze) else Modifier.background(ground)),
         ) {
             Spacer(Modifier.height(statusBarTop))
             header()

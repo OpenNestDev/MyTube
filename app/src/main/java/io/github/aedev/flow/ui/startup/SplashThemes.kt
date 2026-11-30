@@ -85,6 +85,78 @@ private val ExpressiveSplashes =
                 R.style.Theme_Flow_Starting_Dark_Material_Mint,
                 R.style.Theme_Flow_Starting_Black_Material_Mint,
             ),
+        ".IconPaletteOrange" to
+            ExpressiveSplash(
+                R.style.Theme_Flow_Starting_Light_PaletteOrange,
+                R.style.Theme_Flow_Starting_Dark_PaletteOrange,
+                R.style.Theme_Flow_Starting_Black_PaletteOrange,
+            ),
+        ".IconPaletteAmber" to
+            ExpressiveSplash(
+                R.style.Theme_Flow_Starting_Light_PaletteAmber,
+                R.style.Theme_Flow_Starting_Dark_PaletteAmber,
+                R.style.Theme_Flow_Starting_Black_PaletteAmber,
+            ),
+        ".IconPaletteYellow" to
+            ExpressiveSplash(
+                R.style.Theme_Flow_Starting_Light_PaletteYellow,
+                R.style.Theme_Flow_Starting_Dark_PaletteYellow,
+                R.style.Theme_Flow_Starting_Black_PaletteYellow,
+            ),
+        ".IconPaletteLime" to
+            ExpressiveSplash(
+                R.style.Theme_Flow_Starting_Light_PaletteLime,
+                R.style.Theme_Flow_Starting_Dark_PaletteLime,
+                R.style.Theme_Flow_Starting_Black_PaletteLime,
+            ),
+        ".IconPaletteGreen" to
+            ExpressiveSplash(
+                R.style.Theme_Flow_Starting_Light_PaletteGreen,
+                R.style.Theme_Flow_Starting_Dark_PaletteGreen,
+                R.style.Theme_Flow_Starting_Black_PaletteGreen,
+            ),
+        ".IconPaletteTeal" to
+            ExpressiveSplash(
+                R.style.Theme_Flow_Starting_Light_PaletteTeal,
+                R.style.Theme_Flow_Starting_Dark_PaletteTeal,
+                R.style.Theme_Flow_Starting_Black_PaletteTeal,
+            ),
+        ".IconPaletteCyan" to
+            ExpressiveSplash(
+                R.style.Theme_Flow_Starting_Light_PaletteCyan,
+                R.style.Theme_Flow_Starting_Dark_PaletteCyan,
+                R.style.Theme_Flow_Starting_Black_PaletteCyan,
+            ),
+        ".IconPaletteBlue" to
+            ExpressiveSplash(
+                R.style.Theme_Flow_Starting_Light_PaletteBlue,
+                R.style.Theme_Flow_Starting_Dark_PaletteBlue,
+                R.style.Theme_Flow_Starting_Black_PaletteBlue,
+            ),
+        ".IconPaletteIndigo" to
+            ExpressiveSplash(
+                R.style.Theme_Flow_Starting_Light_PaletteIndigo,
+                R.style.Theme_Flow_Starting_Dark_PaletteIndigo,
+                R.style.Theme_Flow_Starting_Black_PaletteIndigo,
+            ),
+        ".IconPalettePurple" to
+            ExpressiveSplash(
+                R.style.Theme_Flow_Starting_Light_PalettePurple,
+                R.style.Theme_Flow_Starting_Dark_PalettePurple,
+                R.style.Theme_Flow_Starting_Black_PalettePurple,
+            ),
+        ".IconPalettePink" to
+            ExpressiveSplash(
+                R.style.Theme_Flow_Starting_Light_PalettePink,
+                R.style.Theme_Flow_Starting_Dark_PalettePink,
+                R.style.Theme_Flow_Starting_Black_PalettePink,
+            ),
+        ".IconPaletteGray" to
+            ExpressiveSplash(
+                R.style.Theme_Flow_Starting_Light_PaletteGray,
+                R.style.Theme_Flow_Starting_Dark_PaletteGray,
+                R.style.Theme_Flow_Starting_Black_PaletteGray,
+            ),
     )
 
 /**

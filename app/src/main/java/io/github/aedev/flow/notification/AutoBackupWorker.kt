@@ -177,7 +177,7 @@ class AutoBackupWorker(
         val titleRes = if (success) R.string.auto_backup_success else R.string.auto_backup_failed
         val notification =
             NotificationCompat
-                .Builder(context, NOTIFICATION_CHANNEL_ID)
+                .Builder(context, NOTIFICATION_CHANNEL_ID).setColor(io.github.aedev.flow.ui.theme.ThemeAccent.argb(context))
                 .setSmallIcon(R.drawable.ic_notification_logo)
                 .setContentTitle(context.getString(titleRes))
                 .setAutoCancel(true)

@@ -34,12 +34,18 @@ fun flowSegmentShape(
     // MyTube: OpenTune's group card, rounded 28 dp at its ends and square between its rows.
     when {
         count <= 1 -> RoundedCornerShape(GroupCardCorner)
-        index == 0 -> RoundedCornerShape(topStart = GroupCardCorner, topEnd = GroupCardCorner)
-        index == count - 1 -> RoundedCornerShape(bottomStart = GroupCardCorner, bottomEnd = GroupCardCorner)
+        index == 0 -> RoundedCornerShape(GroupCardCorner, GroupCardCorner, JoinCorner, JoinCorner)
+        index == count - 1 -> RoundedCornerShape(JoinCorner, JoinCorner, GroupCardCorner, GroupCardCorner)
         // Not RectangleShape: rows read that one as "not in a group" and drop their container.
         else -> MiddleRowShape
     }
 
-private val MiddleRowShape = RoundedCornerShape(0.dp)
+/**
+ * Where rows meet. Not 0: a pressed row springs its corners toward its pressed shape, and from 0 the
+ * spring's overshoot went a fraction of a pixel negative, which RoundedCornerShape throws on (a crash).
+ */
+private val JoinCorner = 2.dp
+
+private val MiddleRowShape = RoundedCornerShape(JoinCorner)
 
 private val GroupCardCorner = 28.dp

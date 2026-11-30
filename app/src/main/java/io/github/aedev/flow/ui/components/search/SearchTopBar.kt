@@ -1,5 +1,8 @@
 package io.github.aedev.flow.ui.components.search
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -52,35 +55,34 @@ fun SearchTopBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(ItemSpacing),
     ) {
-        // MyTube: OpenTune's search bar, one pill holding the back arrow, the query and the mic.
+        // MyTube: YouTube's search bar, the back arrow on its own, a grey "Search YouTube" pill, and the
+        // mic in a round button of its own.
+        IconButton(onClick = onBack) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                contentDescription = stringResource(R.string.btn_back),
+            )
+        }
         FlowSearchField(
             state = textFieldState,
-            placeholder = stringResource(R.string.search_videos_channels_placeholder),
+            placeholder = stringResource(R.string.search_youtube_placeholder),
             modifier = Modifier.weight(1f),
             onSearch = onSearch,
             focusRequester = focusRequester,
             onFieldFocused = onFieldFocused,
             privateKeyboard = privateKeyboard,
-            leadingIcon = {
-                IconButton(onClick = onBack) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = stringResource(R.string.btn_back),
-                    )
-                }
-            },
-            trailingContent =
-                onVoiceSearch?.let { voice ->
-                    {
-                        IconButton(onClick = voice) {
-                            Icon(
-                                imageVector = Icons.Rounded.Mic,
-                                contentDescription = stringResource(R.string.voice_search_cd),
-                            )
-                        }
-                    }
-                },
         )
+        if (onVoiceSearch != null) {
+            FilledTonalIconButton(
+                onClick = onVoiceSearch,
+                colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Mic,
+                    contentDescription = stringResource(R.string.voice_search_cd),
+                )
+            }
+        }
 
         actions?.invoke()
     }

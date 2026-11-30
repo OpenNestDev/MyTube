@@ -68,6 +68,8 @@ fun FlowSelectionRow(
     showSelectedContainer: Boolean = true,
     enabled: Boolean = true,
     shape: Shape = RectangleShape,
+    /** Draws the title in this family, as the font picker does to show each font. */
+    titleFontFamily: androidx.compose.ui.text.font.FontFamily? = null,
 ) {
     SegmentedListItem(
         verticalAlignment = Alignment.CenterVertically,
@@ -87,7 +89,7 @@ fun FlowSelectionRow(
         colors = rowColors(shape = shape, showSelectedContainer = showSelectedContainer),
         contentPadding = rowPadding(shape, SelectionRowVerticalPadding),
     ) {
-        Text(text = title)
+        Text(text = title, fontFamily = titleFontFamily)
     }
 }
 

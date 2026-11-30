@@ -1,5 +1,10 @@
 package io.github.aedev.flow.ui.components.layout.navigation
 
+import io.github.aedev.flow.ui.components.shared.glassBlur
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import io.github.aedev.flow.ui.components.shared.LocalGlassBlur
 import dev.chrisbanes.haze.hazeSource
 import androidx.compose.animation.AnimatedVisibility
@@ -153,6 +158,9 @@ fun FlowNavigationChrome(
             // The page draws into the window's Haze source, which the bars and mini player blur.
             val glassState = LocalGlassBlur.current.state
             Box(if (glassState != null) Modifier.fillMaxSize().hazeSource(glassState) else Modifier.fillMaxSize()) { content() }
+            // MyTube: OpenTune's frosted status bar. Pages scroll under it blurred rather than sharp;
+            // Shorts keeps its video clear to the top.
+            if (glassState != null && selectedTab != FlowTab.Shorts) StatusBarFrost(Modifier.align(Alignment.TopCenter))
             if (!usesRail) {
                 NavigationBarSlot(
                     tabs = tabs,
@@ -221,8 +229,8 @@ private fun BoxScope.NavigationBarSlot(
                     tabs = tabs,
                     selectedTab = selectedTab,
                     onTabSelected = onTabSelected,
-                    // Over Shorts the dock stays shrunk to its icons, out of the video's way.
-                    compact = scrollState?.isCollapsed == true || selectedTab == FlowTab.Shorts,
+                    // Never shrunk over Shorts: swiping between videos is not scrolling a page.
+                    compact = scrollState?.isCollapsed == true && selectedTab != FlowTab.Shorts,
                     modifier = barModifier,
                 )
             }
@@ -240,4 +248,15 @@ private fun BoxScope.NavigationBarSlot(
             }
         }
     }
+}
+
+/** A glass strip over the status bar: what scrolls beneath it is blurred and tinted, so the icons stay readable. */
+@Composable
+private fun StatusBarFrost(modifier: Modifier) {
+    Box(
+        modifier
+            .fillMaxWidth()
+            .windowInsetsTopHeight(WindowInsets.statusBars)
+            .glassBlur(MaterialTheme.colorScheme.background),
+    )
 }

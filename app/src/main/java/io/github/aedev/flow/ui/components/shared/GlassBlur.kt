@@ -45,9 +45,12 @@ val LocalGlassBlur = compositionLocalOf { GlassBlur() }
 fun Modifier.glassBlur(
     tint: Color,
     shape: Shape? = null,
+    /** What to blur; the window's page content when null. */
+    source: HazeState? = null,
 ): Modifier {
     val glass = LocalGlassBlur.current
-    val state = glass.state ?: return this
+    if (glass.state == null) return this
+    val state = source ?: glass.state
     val strength = glass.strength.coerceIn(0f, 1f)
     val style =
         remember(tint, strength) {

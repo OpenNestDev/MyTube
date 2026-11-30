@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui.screens.settings.appearance
 
+import io.github.aedev.flow.ui.theme.appFontFamily
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -75,6 +76,8 @@ internal fun FontScreen(
                     label,
                     selected = selection.font == font,
                     onClick = { viewModel.select(font) },
+                    // Each name in its own font, so the list shows what picking it gives.
+                    labelFontFamily = appFontFamily(font, customFile = null) { null },
                 )
             }
             if (selection.customName != null) {

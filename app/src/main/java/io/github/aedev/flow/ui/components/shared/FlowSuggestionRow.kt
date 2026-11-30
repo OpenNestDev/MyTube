@@ -1,5 +1,10 @@
 package io.github.aedev.flow.ui.components.shared
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -44,11 +49,18 @@ fun FlowSuggestionRow(
     trailingIcon: ImageVector? = null,
     trailingContentDescription: String? = null,
     onTrailingClick: (() -> Unit)? = null,
+    /** A video thumbnail before the trailing button, as YouTube's Recent searches show. */
+    trailingImageUrl: String? = null,
+    /** Long-press, as YouTube's Recent searches offers removing a search. */
+    onLongClick: (() -> Unit)? = null,
 ) {
     val label = remember(text, query) { emphasiseCompletion(text, query) }
     ListItem(
         onClick = onClick,
+        onLongClick = onLongClick,
         modifier = modifier,
+        // MyTube: rows on the page itself, as YouTube's search list draws them.
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         leadingContent = {
             if (leadingImageUrl.isNullOrBlank()) {
                 Icon(imageVector = leadingIcon, contentDescription = null)
@@ -74,10 +86,24 @@ fun FlowSuggestionRow(
                 }
             },
         trailingContent =
-            trailingIcon?.let {
+            if (trailingIcon == null && trailingImageUrl == null) {
+                null
+            } else {
                 {
-                    IconButton(onClick = { onTrailingClick?.invoke() }) {
-                        Icon(imageVector = it, contentDescription = trailingContentDescription)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (!trailingImageUrl.isNullOrBlank()) {
+                            AsyncImage(
+                                model = trailingImageUrl,
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.size(width = 72.dp, height = 40.dp).clip(RoundedCornerShape(6.dp)),
+                            )
+                        }
+                        trailingIcon?.let {
+                            IconButton(onClick = { onTrailingClick?.invoke() }) {
+                                Icon(imageVector = it, contentDescription = trailingContentDescription)
+                            }
+                        }
                     }
                 }
             },

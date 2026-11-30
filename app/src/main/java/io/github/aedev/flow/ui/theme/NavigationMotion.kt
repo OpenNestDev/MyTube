@@ -29,13 +29,6 @@ object NavigationMotion {
     val ArtworkBounds: FiniteAnimationSpec<Rect> =
         spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = PAGE_SLIDE_STIFFNESS, visibilityThreshold = Rect.VisibilityThreshold)
 
-    /** Material's fade-through between top-level destinations: the old one leaves in the first 30%. */
-    val TabFadeOut: FiniteAnimationSpec<Float> = tween(TAB_FADE_OUT_MS, easing = FastOutLinearInEasing)
-
-    /** The new destination of a fade-through, arriving over the remaining 70%. */
-    val TabFadeIn: FiniteAnimationSpec<Float> =
-        tween(TAB_FADE_TOTAL_MS - TAB_FADE_OUT_MS, delayMillis = TAB_FADE_OUT_MS, easing = LinearOutSlowInEasing)
-
     /** MyTube's page change: a short shared-axis slide (a tenth of the width) with a fade, over in about 220 ms. */
     val PageAxisSlide: FiniteAnimationSpec<IntOffset> = tween(PAGE_AXIS_MS, easing = FastOutSlowInEasing)
     val PageAxisFadeIn: FiniteAnimationSpec<Float> = tween(PAGE_AXIS_MS - PAGE_AXIS_FADE_OUT_MS, delayMillis = PAGE_AXIS_FADE_OUT_MS, easing = LinearOutSlowInEasing)
@@ -44,8 +37,5 @@ object NavigationMotion {
 
 private const val PAGE_SLIDE_STIFFNESS = 500f
 private const val PAGE_SLIDE_BRISK_STIFFNESS = 1400f
-// MyTube: a quick crossfade between tabs, as YouTube switches them, so two tabs draw together only briefly.
-private const val TAB_FADE_TOTAL_MS = 150
-private const val TAB_FADE_OUT_MS = 50
 private const val PAGE_AXIS_MS = 220
 private const val PAGE_AXIS_FADE_OUT_MS = 70

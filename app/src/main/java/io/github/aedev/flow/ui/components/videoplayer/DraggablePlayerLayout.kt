@@ -204,6 +204,7 @@ fun DraggablePlayerLayout(
                     dockedBottomNavPad = miniDock?.let { with(density) { (it.restBottom - MiniPlayerMargin).toPx() } },
                     dockedSideClearance = miniDock?.let { with(density) { it.sideClearance.toPx() } } ?: 0f,
                     dockedOnLeft = LocalLayoutDirection.current == LayoutDirection.Ltr,
+                    miniBarHeight = with(density) { MiniControlBarHeight.toPx() },
                 )
             val expandedVideoWidth = geometry.expandedVideoWidth
             val visualMiniScale = geometry.visualMiniScale
@@ -443,17 +444,17 @@ fun DraggablePlayerLayout(
                         },
                 ) {
                     videoContent(Modifier.fillMaxSize())
-
-                    if (!showImmersiveFullscreen) {
-                        MiniPlayerControlsLayer(
-                            state = state,
-                            miniWidth = geometry.miniWidth,
-                            miniHeight = geometry.miniHeight,
-                            expandedVideoWidth = expandedVideoWidth,
-                            progress = progress,
-                            miniControls = miniControls,
-                        )
-                    }
+                }
+                // MyTube: the floating player's bar, docked under the video beside its scaled box.
+                if (!showImmersiveFullscreen) {
+                    MiniPlayerChrome(
+                        state = state,
+                        miniWidth = geometry.miniWidth,
+                        miniHeight = geometry.miniHeight,
+                        restingY = miniRestingY,
+                        progress = progress,
+                        controls = miniControls,
+                    )
                 }
             }
 

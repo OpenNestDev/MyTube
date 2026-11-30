@@ -9,6 +9,7 @@ import io.github.aedev.flow.innertube.pages.renderer.FeedItemOwner
 import io.github.aedev.flow.innertube.pages.renderer.distinctKey
 import io.github.aedev.flow.innertube.pages.renderer.toFeedItem
 import io.github.aedev.flow.innertube.pages.toVideoPlaylistPage
+import io.ktor.client.statement.bodyAsText
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -80,20 +81,10 @@ object YouTubeAccountApi {
 
     private const val CPN_ALPHABET = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_"
 
-    /**
-     * The account's recent searches: what youtube.com lists under an empty, focused search box,
-     * newest first.
-     */
-    suspend fun recentSearches(): Result<List<String>> =
-        runCatching {
-            check(YouTube.cookie != null) { "Sign in to YouTube first" }
-            YouTube.videoSearchSuggestions("").getOrThrow().map { it.text }.filter(String::isNotBlank)
-        }
-
     /** The account's watch history (youtube.com/feed/history), newest first, Shorts flagged as such. */
-    suspend fun watchHistory(): Result<List<Video>> =
+    suspend fun watchHistory(pages: Int = HISTORY_PAGES): Result<List<Video>> =
         runCatching {
-            browsePages("FEhistory", maxPages = HISTORY_PAGES)
+            browsePages("FEhistory", maxPages = pages)
                 .flatMap { it.feedItems() }
                 .mapNotNull {
                     when (it) {
@@ -230,6 +221,76 @@ object YouTubeAccountApi {
         val bytes = byteArrayOf(0x12, id.size.toByte()) + id + byteArrayOf(0x2a, 0x02, 0x08, 0x00, 0x50, 0x01)
         // youtube.com hands this value around percent-encoded, padding included.
         return java.util.Base64.getEncoder().encodeToString(bytes).replace("=", "%3D")
+    }
+
+    /**
+     * The account's past searches, newest first, as youtube.com lists them under an empty search box:
+     * the search-box suggest host asked with nothing typed, signed in, and with the personal-suggest
+     * token from a signed-in page. Rows of type 35 or subtype 39 are the account's own searches.
+     */
+    suspend fun searchHistory(): Result<List<String>> =
+        runCatching {
+            val cached = suggestToken != null
+            val rows = personalRows(suggestToken())
+            // A stale token answers with nothing rather than failing, so an empty answer gets one fresh try.
+            if (rows.isEmpty() && cached) personalRows(suggestToken(fresh = true)) else rows
+        }
+
+    /** Removes [query] from the account's search history, as the ✕ beside it on youtube.com does. */
+    suspend fun removeSearch(query: String): Result<Unit> =
+        runCatching {
+            innerTube.accountWebGet(
+                "$SUGGEST_HOST/complete/deleteitems",
+                mapOf("client" to "youtube", "ds" to "yt", "delq" to query, "tok" to suggestToken()),
+            ).also { check(it.status.value in 200..299) { "Delete answered ${it.status.value}" } }
+        }
+
+    private const val SUGGEST_HOST = "https://suggestqueries-clients6.youtube.com"
+    private const val PERSONAL_TYPE = 35
+    private const val PERSONAL_SUBTYPE = 39
+    private const val TOKEN_TTL_MS = 10 * 60_000L
+    private var suggestToken: Pair<String, Long>? = null
+
+    /** The personal-suggest token a signed-in youtube.com page carries, kept for a few minutes. */
+    private suspend fun suggestToken(fresh: Boolean = false): String {
+        suggestToken?.takeIf { !fresh && System.currentTimeMillis() - it.second < TOKEN_TTL_MS }?.let { return it.first }
+        val page = innerTube.accountWebGet("https://www.youtube.com/account", emptyMap()).bodyAsText()
+        val marker = "\"PSUGGEST_TOKEN\":\""
+        val start = page.indexOf(marker).also { check(it >= 0) { "No search history token" } } + marker.length
+        val token = page.substring(start, page.indexOf('"', start))
+        check(token.isNotEmpty() && token.length <= 256 && token.all { it.isLetterOrDigit() || it == '-' || it == '_' }) { "Bad search history token" }
+        suggestToken = token to System.currentTimeMillis()
+        return token
+    }
+
+    private suspend fun personalRows(token: String): List<String> {
+        val body =
+            innerTube
+                .accountWebGet(
+                    "$SUGGEST_HOST/complete/search",
+                    mapOf(
+                        "client" to "youtube",
+                        "ds" to "yt",
+                        "gs_ri" to "youtube",
+                        "hl" to innerTube.locale.hl,
+                        "gl" to innerTube.locale.gl,
+                        "q" to "",
+                        "xhr" to "t",
+                        "tok" to token,
+                    ),
+                ).bodyAsText()
+        val start = body.indexOf('[')
+        val end = body.lastIndexOf(']')
+        if (start < 0 || end <= start) return emptyList()
+        val rows = (kotlinx.serialization.json.Json.parseToJsonElement(body.substring(start, end + 1)) as? JsonArray)?.getOrNull(1) as? JsonArray ?: return emptyList()
+        return rows
+            .mapNotNull { row ->
+                val cells = row as? JsonArray ?: return@mapNotNull null
+                val text = (cells.getOrNull(0) as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf(String::isNotEmpty) ?: return@mapNotNull null
+                val type = (cells.getOrNull(1) as? JsonPrimitive)?.contentOrNull?.toIntOrNull()
+                val subtypes = (cells.getOrNull(2) as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.toIntOrNull() }.orEmpty()
+                text.takeIf { type == PERSONAL_TYPE || PERSONAL_SUBTYPE in subtypes }
+            }.distinctBy { it.lowercase() }
     }
 
     private suspend fun browsePages(

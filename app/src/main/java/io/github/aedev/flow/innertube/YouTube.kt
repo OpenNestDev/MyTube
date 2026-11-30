@@ -338,7 +338,9 @@ object YouTube {
                     query = query.takeIf { continuation == null },
                     params = params?.takeIf { continuation == null },
                     continuation = continuation,
-                    anonymous = true,
+                    // MyTube: signed in, search goes as the account, so YouTube keeps it in the
+                    // account's search history and ranks results for it, as the official app does.
+                    anonymous = innerTube.cookie == null,
                     includeVisitorData = true,
                 ).parsedBody<JsonObject>()
                 .toSearchResultsPage()

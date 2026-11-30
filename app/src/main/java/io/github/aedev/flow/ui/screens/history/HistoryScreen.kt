@@ -1,5 +1,10 @@
 package io.github.aedev.flow.ui.screens.history
 
+import androidx.compose.runtime.LaunchedEffect
+import io.github.aedev.flow.ui.components.shared.FlowPullToRefreshBox
+import io.github.aedev.flow.data.account.YouTubeAccount
+import io.github.aedev.flow.data.account.AccountSync
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -125,12 +130,29 @@ fun HistoryScreen(
         },
         containerColor = MaterialTheme.colorScheme.background,
     ) { paddingValues ->
+        // MyTube: pull down to bring in the latest of the YouTube account's watch history.
+        val context = LocalContext.current
+        var refreshing by remember { mutableStateOf(false) }
+        // Opening History catches up with what was watched on other devices since the app started.
+        LaunchedEffect(Unit) {
+            if (YouTubeAccount.signedIn.value) AccountSync.importWatchHistory(context.applicationContext, AccountSync.RECENT_HISTORY_PAGES)
+        }
+        FlowPullToRefreshBox(
+            isRefreshing = refreshing,
+            onRefresh = {
+                refreshing = true
+                scope.launch {
+                    if (YouTubeAccount.signedIn.value) AccountSync.importWatchHistory(context.applicationContext)
+                    refreshing = false
+                }
+            },
+            modifier = Modifier.fillMaxSize().padding(paddingValues),
+        ) {
         Column(
             modifier =
                 modifier
                     .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background)
-                    .padding(paddingValues),
+                    .background(MaterialTheme.colorScheme.background),
         ) {
             FlowSearchField(
                 query = searchQuery,
@@ -200,6 +222,7 @@ fun HistoryScreen(
                     )
                 }
             }
+        }
         }
     }
 

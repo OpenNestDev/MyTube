@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui.screens.settings.integrations
 
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.CloudDownload
 import androidx.compose.runtime.rememberCoroutineScope
 import io.github.aedev.flow.data.account.AccountSync
@@ -142,6 +143,49 @@ private fun YouTubeAccountRow(shape: Shape) {
                 }
             }
         },
+    ) {
+        Text(account?.name ?: stringResource(R.string.youtube_account_title))
+    }
+}
+
+/**
+ * Settings' main page shows the account as one row (avatar, name, handle) that opens the account page,
+ * where signing in or out and importing live, so the list starts uncluttered, as OpenTune's does.
+ */
+internal fun SettingsListScope.youTubeAccountShortcut(onOpen: () -> Unit) {
+    group(key = "home.youtube_account") {
+        row("home.youtube_account.row") { shape -> YouTubeAccountShortcutRow(shape, onOpen) }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun YouTubeAccountShortcutRow(
+    shape: Shape,
+    onOpen: () -> Unit,
+) {
+    val signedIn by YouTubeAccount.signedIn.collectAsStateWithLifecycle()
+    val account by YouTubeAccount.info.collectAsStateWithLifecycle()
+    SegmentedListItem(
+        onClick = onOpen,
+        verticalAlignment = Alignment.CenterVertically,
+        shapes = ListItemDefaults.shapes(shape = shape),
+        colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        leadingContent = {
+            val avatar = account?.thumbnailUrl
+            if (avatar != null) {
+                AsyncImage(model = avatar, contentDescription = null, modifier = Modifier.size(40.dp).clip(CircleShape))
+            } else {
+                Icon(Icons.Outlined.AccountCircle, contentDescription = null)
+            }
+        },
+        supportingContent = {
+            Text(
+                if (signedIn) account?.channelHandle ?: account?.email ?: stringResource(R.string.youtube_account_signed_in)
+                else stringResource(R.string.youtube_account_signed_out),
+            )
+        },
+        trailingContent = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null) },
     ) {
         Text(account?.name ?: stringResource(R.string.youtube_account_title))
     }
