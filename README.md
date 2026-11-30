@@ -67,7 +67,7 @@ MyTube is not affiliated with Flow or its developer. Please report MyTube bugs h
 .\gradlew.bat :app:assembleGithubRelease
 ```
 
-There are two flavours: `github`, with the in-app updater, and `foss`, without it.
+There are two flavours: `github`, with Discord Rich Presence, and `foss`, without it. Neither checks for updates.
 Release signing reads `release.keystore` from the project root and its passwords from `local.properties`.
 Without a keystore, the build produces an unsigned APK.
 
