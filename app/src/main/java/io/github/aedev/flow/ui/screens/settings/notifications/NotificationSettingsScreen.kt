@@ -12,7 +12,6 @@ import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Slideshow
 import androidx.compose.material.icons.outlined.Subscriptions
-import androidx.compose.material.icons.outlined.Update
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,7 +22,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.aedev.flow.BuildConfig
 import io.github.aedev.flow.R
 import io.github.aedev.flow.notification.BackgroundWorkPolicy
 import io.github.aedev.flow.ui.components.settings.SettingsPage
@@ -125,15 +123,6 @@ internal fun NotificationSettingsScreen(
                 enabled = enabled,
                 icon = Icons.Outlined.Bedtime,
             )
-            if (BuildConfig.UPDATER_ENABLED) {
-                switch(
-                    NotificationsIndex.updates,
-                    viewModel.updates,
-                    viewModel::setUpdates,
-                    enabled = enabled,
-                    icon = Icons.Outlined.Update,
-                )
-            }
             switch(
                 NotificationsIndex.general,
                 viewModel.general,

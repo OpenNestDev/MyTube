@@ -24,7 +24,6 @@ class NotificationSettingsViewModel
         val shorts = preferences.notifShortsEnabled.asState(true)
         val downloads = preferences.notifDownloadsEnabled.asState(true)
         val reminders = preferences.notifRemindersEnabled.asState(true)
-        val updates = preferences.notifUpdatesEnabled.asState(true)
         val general = preferences.notifGeneralEnabled.asState(true)
         val intervalMinutes = preferences.subscriptionCheckIntervalMinutes.asState(DEFAULT_INTERVAL_MINUTES)
 
@@ -50,7 +49,6 @@ class NotificationSettingsViewModel
 
         fun setReminders(value: Boolean) = write { preferences.setNotifRemindersEnabled(value) }
 
-        fun setUpdates(value: Boolean) = write { preferences.setNotifUpdatesEnabled(value) }
 
         fun setGeneral(value: Boolean) = write { preferences.setNotifGeneralEnabled(value) }
 

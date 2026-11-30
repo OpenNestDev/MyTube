@@ -26,10 +26,4 @@ class BackgroundCheckSchedulerTest {
         assertThat(BackgroundCheckScheduler.autoDownloadWanted(enabled = false, channels = setOf("c"))).isFalse()
     }
 
-    @Test
-    fun `the update check runs only while update notifications can be posted`() {
-        assertThat(BackgroundCheckScheduler.updateCheckWanted(notificationsEnabled = true, updatesEnabled = true)).isTrue()
-        assertThat(BackgroundCheckScheduler.updateCheckWanted(notificationsEnabled = true, updatesEnabled = false)).isFalse()
-        assertThat(BackgroundCheckScheduler.updateCheckWanted(notificationsEnabled = false, updatesEnabled = true)).isFalse()
-    }
 }

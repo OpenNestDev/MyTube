@@ -22,7 +22,6 @@ import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.SelfImprovement
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Timer
-import androidx.compose.material.icons.outlined.Update
 import androidx.compose.material.icons.outlined.ViewAgenda
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.VolunteerActivism
@@ -63,6 +62,5 @@ internal object HomeRowIcons {
     val DeepFlowHistory: ImageVector = Icons.Outlined.WorkHistory
     val DeepFlowScrobble: ImageVector = Icons.Outlined.CloudUpload
     val DeepFlowOnSearch: ImageVector = Icons.AutoMirrored.Outlined.ManageSearch
-    val Updates: ImageVector = Icons.Outlined.Update
     val Support: ImageVector = Icons.Outlined.VolunteerActivism
 }

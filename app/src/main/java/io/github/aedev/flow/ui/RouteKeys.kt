@@ -7,7 +7,6 @@ import io.github.aedev.flow.ui.components.layout.navigation.LOCAL_MEDIA_TAB_ROUT
 import io.github.aedev.flow.ui.screens.recap.RecapRoutes
 import io.github.aedev.flow.ui.screens.search.SEARCH_ROUTE_PATTERN
 import io.github.aedev.flow.ui.screens.settings.wellbeing.TIMES_UP_ROUTE
-import io.github.aedev.flow.ui.screens.update.UPDATE_ROUTE
 
 private const val MUSIC_PLAYER_KEY = "musicPlayer"
 
@@ -15,7 +14,6 @@ private val ROUTE_KEYS: Map<String, String> =
     mapOf(
         "onboarding" to "onboarding",
         "home" to "home",
-        UPDATE_ROUTE to UPDATE_ROUTE,
         TIMES_UP_ROUTE to TIMES_UP_ROUTE,
         "notifications" to "notifications",
         SHORTS_ROUTE_PATTERN to SHORTS_ROUTE_KEY,

@@ -1,7 +1,7 @@
 package io.github.aedev.flow.notification
 
 import android.content.Context
-import io.github.aedev.flow.BuildConfig
+import androidx.work.WorkManager
 import io.github.aedev.flow.data.local.PlayerPreferences
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.collectIndexed
@@ -14,6 +14,8 @@ import kotlinx.coroutines.launch
  * switches, wherever they are changed (settings, onboarding, a restored backup). A check nothing
  * wants is cancelled, so Flow is never woken for a result it would throw away.
  */
+private const val LEGACY_UPDATE_CHECK_WORK = "update_check_work"
+
 internal object BackgroundCheckScheduler {
     fun alertsWanted(
         notificationsEnabled: Boolean,
@@ -30,11 +32,6 @@ internal object BackgroundCheckScheduler {
         alertsWanted: Boolean,
         autoDownloadWanted: Boolean,
     ): Boolean = alertsWanted || autoDownloadWanted
-
-    fun updateCheckWanted(
-        notificationsEnabled: Boolean,
-        updatesEnabled: Boolean,
-    ): Boolean = notificationsEnabled && updatesEnabled
 
     /**
      * Runs for the life of the process. The first value only confirms the schedule a previous
@@ -63,18 +60,7 @@ internal object BackgroundCheckScheduler {
                     }
                 }
         }
-        if (BuildConfig.UPDATER_ENABLED) {
-            launch {
-                combine(preferences.notificationsEnabled, preferences.notifUpdatesEnabled, ::updateCheckWanted)
-                    .distinctUntilChanged()
-                    .collectIndexed { index, wanted ->
-                        if (wanted) {
-                            UpdateCheckWorker.schedulePeriodicCheck(context, reschedule = index > 0)
-                        } else {
-                            UpdateCheckWorker.cancelScheduledChecks(context)
-                        }
-                    }
-            }
-        }
+        // The app no longer checks for updates; this drops the check an older install left scheduled.
+        WorkManager.getInstance(context).cancelUniqueWork(LEGACY_UPDATE_CHECK_WORK)
     }
 }

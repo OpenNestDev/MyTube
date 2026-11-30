@@ -9,7 +9,6 @@ import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -51,7 +50,6 @@ internal fun SettingsHomeScreen(
     selected: SettingsDestination?,
     onOpen: (SettingsTarget) -> Unit,
     onOpenDonations: () -> Unit,
-    onOpenUpdate: () -> Unit,
     onBack: () -> Unit,
     selectedRowFocus: FocusRequester? = null,
     viewModel: SettingsHomeViewModel = hiltViewModel(),
@@ -59,14 +57,11 @@ internal fun SettingsHomeScreen(
     val context = LocalContext.current
     val deepFlow by viewModel.deepFlow.collectAsStateWithLifecycle()
     val persona by viewModel.persona.collectAsStateWithLifecycle()
-    val updateCheck by viewModel.updateCheck.collectAsStateWithLifecycle()
-    val snackbarHostState = remember { SnackbarHostState() }
 
     var query by rememberSaveable { mutableStateOf("") }
     var highlight by remember { mutableStateOf<String?>(null) }
     var showDurationDialog by rememberSaveable { mutableStateOf(false) }
 
-    val checkingLabel = stringResource(R.string.checking_for_updates)
     val searchable = rememberSearchableSettings()
     LifecycleResumeEffect(selected) {
         viewModel.refreshPersona()
@@ -74,18 +69,11 @@ internal fun SettingsHomeScreen(
     }
     val results = remember(query, searchable) { SettingsSearch.search(query, searchable) }
 
-    UpdateCheckFeedback(
-        state = updateCheck,
-        snackbarHostState = snackbarHostState,
-        onConsumed = viewModel::consumeUpdateCheck,
-    )
-
     val onResultClick: (SettingEntry) -> Unit = { entry ->
         query = ""
         val page = DestinationIndex.destinationOf(entry)
         when {
             entry.key == HomeIndex.support.key -> onOpenDonations()
-            entry.key == HomeIndex.checkForUpdates.key -> viewModel.checkForUpdates()
             page != null -> onOpen(SettingsTarget(page))
             entry.destination == SettingsDestination.HOME -> highlight = entry.key
             else -> onOpen(entry.target)
@@ -96,7 +84,6 @@ internal fun SettingsHomeScreen(
         title = stringResource(R.string.settings_title),
         onBack = onBack,
         highlight = highlight,
-        snackbarHostState = snackbarHostState,
         header = {
             FlowSearchField(
                 query = query,
@@ -120,7 +107,6 @@ internal fun SettingsHomeScreen(
                         selected = selected,
                         persona = persona,
                         deepFlow = deepFlow,
-                        updateCheckingLabel = checkingLabel.takeIf { updateCheck == UpdateCheckState.Checking },
                         selectedRowFocus = selectedRowFocus,
                     ),
                 actions =
@@ -132,7 +118,6 @@ internal fun SettingsHomeScreen(
                         onSaveHistoryChange = viewModel::setDeepFlowSaveToHistory,
                         onScrobbleChange = viewModel::setDeepFlowScrobble,
                         onShowOnSearchChange = viewModel::setDeepFlowOnSearch,
-                        onCheckForUpdates = viewModel::checkForUpdates,
                     ),
             )
         }
@@ -150,34 +135,4 @@ internal fun SettingsHomeScreen(
         )
     }
 
-    LaunchedEffect(updateCheck) {
-        if (updateCheck is UpdateCheckState.Available) {
-            viewModel.consumeUpdateCheck()
-            onOpenUpdate()
-        }
-    }
-}
-
-@Composable
-private fun UpdateCheckFeedback(
-    state: UpdateCheckState,
-    snackbarHostState: SnackbarHostState,
-    onConsumed: () -> Unit,
-) {
-    val upToDate = stringResource(R.string.flow_is_up_to_date)
-    val failed = stringResource(R.string.update_check_failed)
-    LaunchedEffect(state) {
-        val message =
-            when (state) {
-                UpdateCheckState.UpToDate -> upToDate
-                UpdateCheckState.Failed -> failed
-                else -> return@LaunchedEffect
-            }
-        // Consuming first would change this effect's key and cancel it before the snackbar shows.
-        try {
-            snackbarHostState.showSnackbar(message)
-        } finally {
-            onConsumed()
-        }
-    }
 }

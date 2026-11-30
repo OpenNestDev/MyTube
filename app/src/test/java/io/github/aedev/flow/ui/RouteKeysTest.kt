@@ -7,7 +7,6 @@ import io.github.aedev.flow.ui.components.layout.navigation.LOCAL_MEDIA_ROUTE
 import io.github.aedev.flow.ui.components.layout.navigation.LOCAL_MEDIA_TAB_ROUTE
 import io.github.aedev.flow.ui.screens.recap.RecapRoutes
 import io.github.aedev.flow.ui.screens.search.SEARCH_ROUTE_PATTERN
-import io.github.aedev.flow.ui.screens.update.UPDATE_ROUTE
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -32,7 +31,6 @@ class RouteKeysTest {
         assertEquals("youtube_browse", routeKeyFor("youtube_browse/{browseId}?params={params}"))
         assertEquals("recap", routeKeyFor(RecapRoutes.STATS))
         assertEquals("recap_story", routeKeyFor(RecapRoutes.STORY))
-        assertEquals(UPDATE_ROUTE, routeKeyFor(UPDATE_ROUTE))
     }
 
     @Test

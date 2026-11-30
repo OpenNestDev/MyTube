@@ -52,8 +52,6 @@ import io.github.aedev.flow.ui.screens.settings.wellbeing.TIMES_UP_ROUTE
 import io.github.aedev.flow.ui.screens.settings.wellbeing.TimesUpScreen
 import io.github.aedev.flow.ui.screens.shorts.ShortsScreen
 import io.github.aedev.flow.ui.screens.subscriptions.SubscriptionsScreen
-import io.github.aedev.flow.ui.screens.update.UPDATE_ROUTE
-import io.github.aedev.flow.ui.screens.update.UpdateScreen
 import kotlinx.coroutines.flow.first
 
 @UnstableApi
@@ -115,10 +113,6 @@ fun NavGraphBuilder.flowAppGraph(
             onOpenDownloads = openDownloads,
             viewModel = homeViewModel,
         )
-    }
-
-    page(UPDATE_ROUTE) {
-        UpdateScreen(onClose = { navController.popBackStack() })
     }
 
     page(TIMES_UP_ROUTE) {
@@ -340,7 +334,6 @@ fun NavGraphBuilder.flowAppGraph(
             onExit = { navController.popBackStack() },
             onOpenDonations = { navController.navigate("donations") },
             onOpenRecap = { navController.navigate(RecapRoutes.stats()) },
-            onOpenUpdate = { navController.navigate(UPDATE_ROUTE) },
         )
     }
 

@@ -33,17 +33,9 @@ internal object NotificationsIndex {
     val shorts = entry("shorts", R.string.notif_type_shorts, types, R.string.notif_type_shorts_subtitle)
     val downloads = entry("downloads", R.string.notif_type_downloads, types, R.string.notif_type_downloads_subtitle)
     val reminders = entry("reminders", R.string.notif_type_reminders, types, R.string.notif_type_reminders_subtitle)
-    val updates =
-        entry(
-            "updates",
-            R.string.notif_type_updates,
-            types,
-            R.string.notif_type_updates_subtitle,
-            availability = SettingAvailability.GithubOnly,
-        )
     val general = entry("general", R.string.notif_type_general, types, R.string.notif_type_general_subtitle)
     val system =
         entry("system", R.string.notif_system_settings, R.string.settings_section_more, R.string.notif_system_settings_subtitle)
 
-    val all = listOf(enabled, interval, newVideos, shorts, downloads, reminders, updates, general, system)
+    val all = listOf(enabled, interval, newVideos, shorts, downloads, reminders, general, system)
 }

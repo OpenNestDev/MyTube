@@ -3,7 +3,6 @@ package io.github.aedev.flow.ui
 import io.github.aedev.flow.ui.components.layout.navigation.FlowTab
 import io.github.aedev.flow.ui.components.layout.navigation.NavigationVisibility
 import io.github.aedev.flow.ui.components.layout.navigation.visibleFlowTabs
-import io.github.aedev.flow.ui.screens.update.UPDATE_ROUTE
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -205,7 +204,7 @@ class NavigationDestinationsTest {
 
     @Test
     fun settingsPlayersAndFullScreenFlowsNeverGetTheBar() {
-        listOf("settings?target={target}", EQUALIZER_ROUTE, UPDATE_ROUTE, MUSIC_PLAYER_ROUTE_PATTERN, "player/{videoId}", "onboarding")
+        listOf("settings?target={target}", EQUALIZER_ROUTE, MUSIC_PLAYER_ROUTE_PATTERN, "player/{videoId}", "onboarding")
             .forEach { route -> assertFalse(route, navigationBarShown(null, route, onSearch = true, onInnerPages = true)) }
     }
 

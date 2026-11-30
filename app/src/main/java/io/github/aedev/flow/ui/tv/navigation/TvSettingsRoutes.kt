@@ -17,8 +17,6 @@ import io.github.aedev.flow.ui.screens.settings.SettingsHost
 import io.github.aedev.flow.ui.screens.settings.SettingsHostOptions
 import io.github.aedev.flow.ui.screens.settings.about.DonationsScreen
 import io.github.aedev.flow.ui.screens.sync.SyncScreen
-import io.github.aedev.flow.ui.screens.update.UPDATE_ROUTE
-import io.github.aedev.flow.ui.screens.update.UpdateScreen
 import io.github.aedev.flow.ui.tv.components.TvScreenFrame
 import io.github.aedev.flow.ui.tv.screens.TvRemoteGuideScreen
 
@@ -33,9 +31,6 @@ internal fun NavGraphBuilder.tvSettingsRoutes(navController: NavHostController) 
     }
     composable(TvRoutes.DONATIONS) {
         TvScreenFrame { DonationsScreen(onNavigateBack = { navController.popBackStack() }) }
-    }
-    composable(UPDATE_ROUTE) {
-        TvScreenFrame { UpdateScreen(onClose = { navController.popBackStack() }) }
     }
     composable(
         route = RecapRoutes.STATS,
@@ -102,7 +97,6 @@ private fun TvSettings(
             onExit = { navController.popBackStack() },
             onOpenDonations = { navController.navigate(TvRoutes.DONATIONS) },
             onOpenRecap = { navController.navigate(RecapRoutes.stats()) },
-            onOpenUpdate = { navController.navigate(UPDATE_ROUTE) },
             options = options,
         )
     }

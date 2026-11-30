@@ -5,12 +5,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
-import io.github.aedev.flow.BuildConfig
 import io.github.aedev.flow.data.local.PlayerPreferences
 import io.github.aedev.flow.data.recommendation.FlowNeuroEngine
 import io.github.aedev.flow.data.recommendation.FlowPersona
-import io.github.aedev.flow.data.update.AppRelease
-import io.github.aedev.flow.data.update.UpdateRepository
 import io.github.aedev.flow.player.DeepFlowManager
 import io.github.aedev.flow.ui.components.shared.DeepFlowState
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,24 +16,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-
-/** The update check the settings list runs on request; github builds only. */
-sealed interface UpdateCheckState {
-    data object Idle : UpdateCheckState
-
-    data object Checking : UpdateCheckState
-
-    data object UpToDate : UpdateCheckState
-
-    data object Failed : UpdateCheckState
-
-    data class Available(
-        val release: AppRelease,
-    ) : UpdateCheckState
-}
 
 @HiltViewModel
 class SettingsHomeViewModel
@@ -44,7 +25,6 @@ class SettingsHomeViewModel
     constructor(
         @ApplicationContext private val context: Context,
         private val playerPreferences: PlayerPreferences,
-        private val updates: UpdateRepository,
     ) : ViewModel() {
         val deepFlow: StateFlow<DeepFlowState> =
             combine(
@@ -61,9 +41,6 @@ class SettingsHomeViewModel
 
         private val _persona = MutableStateFlow<FlowPersona?>(null)
         val persona: StateFlow<FlowPersona?> = _persona.asStateFlow()
-
-        private val _updateCheck = MutableStateFlow<UpdateCheckState>(UpdateCheckState.Idle)
-        val updateCheck: StateFlow<UpdateCheckState> = _updateCheck.asStateFlow()
 
         init {
             refreshPersona()
@@ -96,23 +73,6 @@ class SettingsHomeViewModel
             viewModelScope.launch { playerPreferences.setDeepFlowOnSearch(enabled) }
         }
 
-        fun checkForUpdates() {
-            if (!BuildConfig.UPDATER_ENABLED || _updateCheck.value == UpdateCheckState.Checking) return
-            _updateCheck.value = UpdateCheckState.Checking
-            viewModelScope.launch {
-                val result =
-                    runCatching { updates.fetch() }
-                        .fold(
-                            onSuccess = { info -> info?.let { UpdateCheckState.Available(it) } ?: UpdateCheckState.UpToDate },
-                            onFailure = { UpdateCheckState.Failed },
-                        )
-                _updateCheck.value = result
-            }
-        }
-
-        fun consumeUpdateCheck() {
-            _updateCheck.update { if (it == UpdateCheckState.Checking) it else UpdateCheckState.Idle }
-        }
 
         private companion object {
             const val STOP_TIMEOUT_MS = 5_000L

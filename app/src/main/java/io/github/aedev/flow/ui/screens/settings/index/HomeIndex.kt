@@ -1,7 +1,6 @@
 package io.github.aedev.flow.ui.screens.settings.index
 
 import io.github.aedev.flow.R
-import io.github.aedev.flow.ui.components.settings.SettingAvailability
 import io.github.aedev.flow.ui.components.settings.SettingEntry
 import io.github.aedev.flow.ui.components.settings.SettingsDestination
 
@@ -56,15 +55,6 @@ internal object HomeIndex {
             section = R.string.settings_flow_engine_header,
             destination = home,
         )
-    val checkForUpdates =
-        SettingEntry(
-            key = "home.updates",
-            title = R.string.check_for_updates,
-            summary = R.string.check_for_updates_subtitle,
-            section = R.string.settings_header_about,
-            destination = home,
-            availability = SettingAvailability.GithubOnly,
-        )
     val support =
         SettingEntry(
             key = "home.support",
@@ -75,5 +65,5 @@ internal object HomeIndex {
         )
 
     /** The persona card is found through Your taste's own destination entry, not listed twice. */
-    val all = listOf(deepFlow, deepFlowDuration, deepFlowHistory, deepFlowScrobble, deepFlowOnSearch, checkForUpdates, support)
+    val all = listOf(deepFlow, deepFlowDuration, deepFlowHistory, deepFlowScrobble, deepFlowOnSearch, support)
 }

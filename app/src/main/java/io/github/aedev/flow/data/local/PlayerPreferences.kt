@@ -571,7 +571,6 @@ class PlayerPreferences(
 
         // Notification preferences
         val NOTIF_DOWNLOADS_ENABLED = device(booleanPreferencesKey("notif_downloads_enabled"))
-        val NOTIF_UPDATES_ENABLED = device(booleanPreferencesKey("notif_updates_enabled"))
 
         // Overlay Controls preferences
         val OVERLAY_CAST_ENABLED = device(booleanPreferencesKey("overlay_cast_enabled"))
@@ -2931,16 +2930,6 @@ class PlayerPreferences(
     suspend fun setNotifRemindersEnabled(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { preferences ->
             preferences[Keys.NOTIF_REMINDERS_ENABLED] = enabled
-        }
-    }
-
-    val notifUpdatesEnabled: Flow<Boolean> =
-        context.devicePreferencesDataStore.data
-            .map { preferences -> preferences[DeviceKeys.NOTIF_UPDATES_ENABLED] ?: true }
-
-    suspend fun setNotifUpdatesEnabled(enabled: Boolean) {
-        context.devicePreferencesDataStore.edit { preferences ->
-            preferences[DeviceKeys.NOTIF_UPDATES_ENABLED] = enabled
         }
     }
 

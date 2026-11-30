@@ -18,7 +18,6 @@ import io.github.aedev.flow.player.GlobalPlayerState
 import io.github.aedev.flow.ui.components.library.message
 import io.github.aedev.flow.ui.components.settings.SettingsDestination
 import io.github.aedev.flow.ui.components.settings.SettingsTarget
-import io.github.aedev.flow.ui.screens.update.UPDATE_ROUTE
 import io.github.aedev.flow.utils.PLAYLIST_FILE_MIME_TYPE
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -99,11 +98,6 @@ internal class IncomingIntents(
         if (intent.getBooleanExtra(NotificationHelper.EXTRA_OPEN_LINKED, false)) {
             intent.removeExtra(NotificationHelper.EXTRA_OPEN_LINKED)
             links.openRoute("settings?target=${SettingsTarget(SettingsDestination.SYNC).encode()}")
-            return
-        }
-        if (intent.getBooleanExtra(NotificationHelper.EXTRA_OPEN_UPDATE, false)) {
-            intent.removeExtra(NotificationHelper.EXTRA_OPEN_UPDATE)
-            links.openRoute(UPDATE_ROUTE)
             return
         }
         val playlistFile = SwitchIntentQueue.heldPlaylist(activity, intent) ?: playlistFileIn(intent)

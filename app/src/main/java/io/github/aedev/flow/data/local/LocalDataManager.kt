@@ -43,9 +43,6 @@ class LocalDataManager
             private val VIDEO_QUALITY_CELLULAR = stringPreferencesKey("quality_cellular")
             private val BACKGROUND_PLAY = stringPreferencesKey("background_play")
             private val TRENDING_REGION = stringPreferencesKey("trending_region")
-            private val LAST_UPDATE_CHECK = stringPreferencesKey("last_update_check")
-            private val UPDATE_SKIPPED_VERSION = stringPreferencesKey("update_skipped_version")
-            private val UPDATE_NOTIFIED_VERSION = stringPreferencesKey("update_notified_version")
             private val BEDTIME_REMINDER =
                 androidx.datastore.preferences.core
                     .booleanPreferencesKey("bedtime_reminder")
@@ -92,9 +89,6 @@ class LocalDataManager
             /** Keys kept in the device store and shared by every profile; see DevicePreferencesStore.kt. */
             internal val DEVICE_KEY_NAMES =
                 setOf(
-                    LAST_UPDATE_CHECK.name,
-                    UPDATE_SKIPPED_VERSION.name,
-                    UPDATE_NOTIFIED_VERSION.name,
                     AUTO_BACKUP_LAST_RUN.name,
                 )
 
@@ -148,30 +142,6 @@ class LocalDataManager
         enum class AutoBackupFrequency { NONE, DAILY, WEEKLY, MONTHLY }
 
         enum class AutoBackupType { APP_DATA, BRAIN, MASTER }
-
-        // Update Settings
-        val lastUpdateCheck: Flow<Long> =
-            context.devicePreferencesDataStore.data.map { prefs ->
-                prefs[LAST_UPDATE_CHECK]?.toLongOrNull() ?: 0L
-            }
-
-        suspend fun setLastUpdateCheck(timestamp: Long) {
-            context.devicePreferencesDataStore.edit { prefs ->
-                prefs[LAST_UPDATE_CHECK] = timestamp.toString()
-            }
-        }
-
-        val skippedUpdateVersion: Flow<String?> = context.devicePreferencesDataStore.data.map { it[UPDATE_SKIPPED_VERSION] }
-
-        suspend fun setSkippedUpdateVersion(version: String) {
-            context.devicePreferencesDataStore.edit { it[UPDATE_SKIPPED_VERSION] = version }
-        }
-
-        val notifiedUpdateVersion: Flow<String?> = context.devicePreferencesDataStore.data.map { it[UPDATE_NOTIFIED_VERSION] }
-
-        suspend fun setNotifiedUpdateVersion(version: String) {
-            context.devicePreferencesDataStore.edit { it[UPDATE_NOTIFIED_VERSION] = version }
-        }
 
         // Theme Settings
         val themeMode: Flow<ThemeMode> =

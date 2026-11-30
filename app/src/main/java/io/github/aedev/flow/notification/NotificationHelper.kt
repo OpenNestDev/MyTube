@@ -20,13 +20,11 @@ import coil3.request.allowHardware
 import coil3.size.Precision
 import coil3.size.Scale
 import coil3.toBitmap
-import io.github.aedev.flow.BuildConfig
 import io.github.aedev.flow.MainActivity
 import io.github.aedev.flow.R
 import io.github.aedev.flow.data.local.PlayerPreferences
 import io.github.aedev.flow.data.local.ThumbnailQuality
 import io.github.aedev.flow.data.profile.ActiveProfile
-import io.github.aedev.flow.data.update.AppRelease
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -45,9 +43,6 @@ object NotificationHelper {
     const val CHANNEL_MUSIC_PLAYBACK = "music_playback_channel"
     const val CHANNEL_GENERAL = "general_channel"
     const val CHANNEL_REMINDERS = "reminders_channel"
-    const val CHANNEL_UPDATES = "updates_channel"
-    const val CHANNEL_NEW_VERSION = "new_version_channel"
-    const val EXTRA_OPEN_UPDATE = "io.github.aedev.flow.extra.OPEN_UPDATE"
     const val EXTRA_OPEN_LINKED = "io.github.aedev.flow.extra.OPEN_LINKED"
     private const val NOTIFICATION_JOIN_REQUEST = 9998
     const val CHANNEL_IMPORTS = "imports_channel"
@@ -181,30 +176,6 @@ object NotificationHelper {
                     setShowBadge(true)
                 }
 
-            // Updates channel
-            val updatesChannel =
-                NotificationChannel(
-                    CHANNEL_UPDATES,
-                    context.getString(R.string.notification_channel_updates),
-                    NotificationManager.IMPORTANCE_LOW,
-                ).apply {
-                    description = context.getString(R.string.notification_channel_updates_description)
-                    setShowBadge(true)
-                }
-
-            if (newVersionChannel(BuildConfig.UPDATE_CHANNEL, updatesChannelBlocked = false) == CHANNEL_NEW_VERSION) {
-                notificationManager.createNotificationChannel(
-                    NotificationChannel(
-                        CHANNEL_NEW_VERSION,
-                        context.getString(R.string.notification_channel_new_version),
-                        NotificationManager.IMPORTANCE_DEFAULT,
-                    ).apply {
-                        description = context.getString(R.string.notification_channel_new_version_description)
-                        setShowBadge(true)
-                    },
-                )
-            }
-
             val importsChannel =
                 NotificationChannel(
                     CHANNEL_IMPORTS,
@@ -217,6 +188,10 @@ object NotificationHelper {
                     enableVibration(false)
                 }
 
+            // The app no longer posts update notices; drop the channels an older install created.
+            notificationManager.deleteNotificationChannel("updates_channel")
+            notificationManager.deleteNotificationChannel("new_version_channel")
+
             notificationManager.createNotificationChannels(
                 listOf(
                     downloadsChannel,
@@ -225,7 +200,6 @@ object NotificationHelper {
                     musicPlaybackChannel,
                     generalChannel,
                     remindersChannel,
-                    updatesChannel,
                     importsChannel,
                 ),
             )
@@ -471,52 +445,6 @@ object NotificationHelper {
         // Cancel progress notification
         NotificationManagerCompat.from(context).cancel(NOTIFICATION_DOWNLOAD_PROGRESS)
         NotificationManagerCompat.from(context).notify(notificationId, notification)
-    }
-
-    // ========== UPDATE NOTIFICATIONS ==========
-
-    /**
-     * Show notification for new app update
-     */
-    fun showUpdateNotification(
-        context: Context,
-        release: AppRelease,
-    ) {
-        if (!hasNotificationPermission(context)) return
-        if (!runBlocking { PlayerPreferences(context).notifUpdatesEnabled.first() }) return
-
-        val intent =
-            Intent(context, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                putExtra(EXTRA_OPEN_UPDATE, true)
-            }
-
-        val pendingIntent =
-            PendingIntent.getActivity(
-                context,
-                0,
-                intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            )
-
-        val notification =
-            NotificationCompat
-                .Builder(context, newVersionChannel(context)).setColor(io.github.aedev.flow.ui.theme.ThemeAccent.argb(context))
-                .setSmallIcon(R.drawable.ic_notification_logo)
-                .setContentTitle(context.getString(R.string.notification_update_available, release.version))
-                .setContentText(context.getString(R.string.notification_tap_to_update))
-                .setContentIntent(pendingIntent)
-                .setAutoCancel(true)
-                .setCategory(NotificationCompat.CATEGORY_STATUS)
-                .build()
-
-        NotificationManagerCompat.from(context).notify(9999, notification)
-    }
-
-    private fun newVersionChannel(context: Context): String {
-        val manager = NotificationManagerCompat.from(context)
-        val updatesBlocked = manager.getNotificationChannel(CHANNEL_UPDATES)?.importance == NotificationManager.IMPORTANCE_NONE
-        return newVersionChannel(BuildConfig.UPDATE_CHANNEL, updatesBlocked)
     }
 
     /** A device asked to join this device's linked group with the admin token; the tap opens Linked devices. */

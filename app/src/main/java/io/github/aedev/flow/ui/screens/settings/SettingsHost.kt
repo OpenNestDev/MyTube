@@ -52,7 +52,6 @@ fun SettingsHost(
     onExit: () -> Unit,
     onOpenDonations: () -> Unit,
     onOpenRecap: () -> Unit,
-    onOpenUpdate: () -> Unit,
     options: SettingsHostOptions = SettingsHostOptions(),
 ) {
     val navigator = rememberListDetailPaneScaffoldNavigator<String>(scaffoldDirective = rememberFlowPaneScaffoldDirective())
@@ -153,7 +152,6 @@ fun SettingsHost(
                         selected = if (twoPane) current.destination.root else null,
                         onOpen = ::openFromList,
                         onOpenDonations = onOpenDonations,
-                        onOpenUpdate = onOpenUpdate,
                         onBack = onExit,
                         selectedRowFocus = selectedRowFocus,
                     )
