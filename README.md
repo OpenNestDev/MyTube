@@ -2,7 +2,7 @@
 
 # MyTube
 
-### A privacy-respecting YouTube and YouTube Music client for Android.
+### A YouTube and YouTube Music client for Android.
 
 **MyTube is a fork of [Flow](https://github.com/Flow-Tube/Flow) by [A-EDev](https://github.com/A-EDev).**
 Nearly everything here, from the player to the on-device recommendation engine, is Flow's work.
@@ -21,11 +21,14 @@ MyTube follows Flow's `main` branch and adds its own changes on top:
 - **New music player**, ported from [OpenTune](https://github.com/justshivv/Opentune): its title row, lyrics preview under the title, and controls
 - **New look**: a floating navigation dock, a You tab, colour palettes for the theme, launcher icon and splash screen
 - **Reworked settings, search and onboarding**
-- **YouTube account sync**
+- **Sign-in with your YouTube account**: MyTube asks you to sign in, and syncs with your account
 - **Simpler Home and Shorts**: no Continue Watching shelf, and a cleaner Shorts overlay
 
 Code taken from OpenTune lives under `app/src/main/java/com/opentune/` and keeps its original notice in each file.
 Changes there are marked `MyTube:`.
+
+Because of the sign-in, MyTube does not keep Flow's promise of using YouTube without an account.
+If that matters to you, use [Flow](https://github.com/Flow-Tube/Flow) instead.
 
 MyTube is not affiliated with Flow or its developer. Please report MyTube bugs here, not to Flow.
 
@@ -47,15 +50,13 @@ MyTube is not affiliated with Flow or its developer. Please report MyTube bugs h
 - A mini player that follows you around the app
 
 ### Recommendations (FlowNeuro)
-- Runs entirely on your device: no server, no telemetry, no account needed
+- The recommendation engine runs on your device, not on a server
 - Learns from what you watch, skip, like and search for
 - Mixes in new topics so your feed doesn't collapse into the same few
 - Shows what it knows about you, and lets you export, import or wipe it
 
-### Privacy
-- No Google account required
-- No ads, analytics or tracking
-- Everything is stored on your device
+### Other
+- No ads
 - Imports subscriptions and history from NewPipe
 
 ---
