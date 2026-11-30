@@ -108,9 +108,6 @@ fun NavGraphBuilder.flowAppGraph(
             },
             onSearchClick = openSearch,
             showSearchAction = showTopBarSearch(),
-            onNavigateToHistory = {
-                navController.navigate("history")
-            },
             onOpenShortsFeed = {
                 navController.openShorts(ShortsQueueSource.Feed)
             },

@@ -6,32 +6,32 @@ import org.junit.Test
 
 class HomeFeedRowTest {
     @Test
-    fun `the shelves follow exactly one full first row`() {
-        val rows = homeFeedRows(videos(7), columns = 3, showContinueWatching = true, showShorts = true)
+    fun `the shelf follows exactly one full first row`() {
+        val rows = homeFeedRows(videos(7), columns = 3, showShorts = true)
 
         assertThat(rows.map { it.key })
-            .containsExactly("0", "1", "2", "continue_watching_shelf", "shorts_shelf", "3", "4", "5", "6")
+            .containsExactly("0", "1", "2", "shorts_shelf", "3", "4", "5", "6")
             .inOrder()
-        assertThat(rows.map { it.spansRow }.count { it }).isEqualTo(2)
+        assertThat(rows.map { it.spansRow }.count { it }).isEqualTo(1)
     }
 
     @Test
-    fun `a phone puts the shelves after the first card`() {
-        val rows = homeFeedRows(videos(3), columns = 1, showContinueWatching = false, showShorts = true)
+    fun `a phone puts the shelf after the first card`() {
+        val rows = homeFeedRows(videos(3), columns = 1, showShorts = true)
 
         assertThat(rows.map { it.key }).containsExactly("0", "shorts_shelf", "1", "2").inOrder()
     }
 
     @Test
-    fun `fewer videos than a row still place the shelves after them`() {
-        val rows = homeFeedRows(videos(2), columns = 3, showContinueWatching = true, showShorts = false)
+    fun `fewer videos than a row still place the shelf after them`() {
+        val rows = homeFeedRows(videos(2), columns = 3, showShorts = true)
 
-        assertThat(rows.map { it.key }).containsExactly("0", "1", "continue_watching_shelf").inOrder()
+        assertThat(rows.map { it.key }).containsExactly("0", "1", "shorts_shelf").inOrder()
     }
 
     @Test
-    fun `no videos means no shelves`() {
-        assertThat(homeFeedRows(emptyList(), columns = 3, showContinueWatching = true, showShorts = true)).isEmpty()
+    fun `no videos means no shelf`() {
+        assertThat(homeFeedRows(emptyList(), columns = 3, showShorts = true)).isEmpty()
     }
 
     private fun videos(count: Int) =

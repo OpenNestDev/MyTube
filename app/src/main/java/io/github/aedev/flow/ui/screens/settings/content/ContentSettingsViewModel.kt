@@ -24,7 +24,6 @@ class ContentSettingsViewModel
         val feedAutoplay = preferences.feedAutoplay.asState(FeedAutoplay.OFF)
         val homeChips = preferences.homeChipsEnabled.asState(true)
         val homeNewVideosButton = preferences.homeNewVideosButtonEnabled.asState(true)
-        val continueWatching = preferences.continueWatchingEnabled.asState(true)
         val homeShortsShelf = preferences.homeShortsShelfEnabled.asState(true)
         val homeSubscriptions = preferences.homeSubscriptionsEnabled.asState(true)
         val hideWatchedHome = preferences.hideWatchedVideosFromHome.asState(false)
@@ -78,7 +77,6 @@ class ContentSettingsViewModel
 
         fun setHomeNewVideosButton(value: Boolean) = write { preferences.setHomeNewVideosButtonEnabled(value) }
 
-        fun setContinueWatching(value: Boolean) = write { preferences.setContinueWatchingEnabled(value) }
 
         fun setHomeShortsShelf(value: Boolean) = write { preferences.setHomeShortsShelfEnabled(value) }
 

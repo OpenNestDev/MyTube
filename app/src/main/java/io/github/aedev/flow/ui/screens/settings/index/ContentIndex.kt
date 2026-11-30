@@ -49,14 +49,6 @@ internal object ContentIndex {
             section = R.string.settings_section_home,
             destination = page,
         )
-    val continueWatching =
-        SettingEntry(
-            key = "content.home.continue_watching",
-            title = R.string.settings_continue_watching_title,
-            summary = R.string.settings_continue_watching_subtitle,
-            section = R.string.settings_section_home,
-            destination = page,
-        )
     val homeShortsShelf =
         SettingEntry(
             key = "content.home.shorts_shelf",
@@ -346,7 +338,6 @@ internal object ContentIndex {
             feedAutoplay,
             homeChips,
             homeNewVideosButton,
-            continueWatching,
             homeShortsShelf,
             homeSubscriptions,
             hideWatchedHome,

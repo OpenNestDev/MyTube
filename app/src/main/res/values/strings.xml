@@ -1625,9 +1625,6 @@
     <string name="categories_rate_limited">YouTube is limiting requests right now. Try again in a few minutes.</string>
     <string name="categories_shelf_see_all">See all</string>
     <string name="categories_shelf_back">Back to all shelves</string>
-    <string name="settings_continue_watching_title">Continue Watching shelf</string>
-    <string name="settings_continue_watching_subtitle">Show a shelf of in-progress videos on the home screen.</string>
-    <string name="continue_watching_title">Continue Watching</string>
     <string name="player_settings_mini_player_continue_watching_title">Continue Watching Mini Player</string>
     <string name="player_settings_mini_player_continue_watching_subtitle">Automatically pop up the last watched video</string>
     <string name="player_settings_minimize_to_audio_bar_title">Minimize to audio bar</string>

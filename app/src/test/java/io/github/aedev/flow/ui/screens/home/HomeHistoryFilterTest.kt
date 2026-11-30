@@ -1,14 +1,13 @@
 package io.github.aedev.flow.ui.screens.home
 
 import com.google.common.truth.Truth.assertThat
-import io.github.aedev.flow.data.local.VideoHistoryEntry
 import io.github.aedev.flow.data.local.WatchedThreshold
 import io.github.aedev.flow.data.local.dao.WatchProgress
 import org.junit.Test
 
 class HomeHistoryFilterTest {
     @Test
-    fun `configured threshold filters recommendations and continue watching`() {
+    fun `configured threshold filters recommendations`() {
         val history =
             listOf(
                 entry("watched", position = 570_000, duration = 600_000, timestamp = 3),
@@ -22,31 +21,10 @@ class HomeHistoryFilterTest {
                 history = history,
                 hideWatchedVideos = true,
                 watchedThreshold = WatchedThreshold.ALMOST_FINISHED,
-                continueWatchingEnabled = true,
                 hideWatchedShorts = false,
             )
 
         assertThat(result.watchedVideoIds).containsExactly("watched")
-        assertThat(result.continueWatchingIds).containsExactly("in-progress")
-    }
-
-    @Test
-    fun `disabled watched filtering preserves the existing continue watching range`() {
-        val result =
-            filterHomeHistory(
-                history =
-                    listOf(
-                        entry("ninety", position = 90, duration = 100, timestamp = 2),
-                        entry("ninety-five", position = 95, duration = 100, timestamp = 1),
-                    ),
-                hideWatchedVideos = false,
-                watchedThreshold = WatchedThreshold.PERCENT_90,
-                continueWatchingEnabled = true,
-                hideWatchedShorts = false,
-            )
-
-        assertThat(result.watchedVideoIds).isEmpty()
-        assertThat(result.continueWatchingIds).containsExactly("ninety")
     }
 
     // #979 (owner decision D1): the Shorts shelf follows its own setting, on by default.
@@ -63,7 +41,6 @@ class HomeHistoryFilterTest {
                 history,
                 hideWatchedVideos = false,
                 watchedThreshold = WatchedThreshold.ALMOST_FINISHED,
-                continueWatchingEnabled = false,
                 hideWatchedShorts = true,
             )
         val videosOnly =
@@ -71,7 +48,6 @@ class HomeHistoryFilterTest {
                 history,
                 hideWatchedVideos = true,
                 watchedThreshold = WatchedThreshold.ALMOST_FINISHED,
-                continueWatchingEnabled = false,
                 hideWatchedShorts = false,
             )
 
@@ -87,7 +63,6 @@ class HomeHistoryFilterTest {
                 listOf(entry("reel-92", position = 27_600, duration = 30_000, timestamp = 1, isShort = true)),
                 hideWatchedVideos = true,
                 watchedThreshold = WatchedThreshold.PERCENT_99,
-                continueWatchingEnabled = false,
                 hideWatchedShorts = true,
             )
 
@@ -125,20 +100,11 @@ class HomeHistoryFilterTest {
                 history = history,
                 hideWatchedVideos = true,
                 watchedThreshold = WatchedThreshold.ALMOST_FINISHED,
-                continueWatchingEnabled = true,
                 hideWatchedShorts = false,
                 countImported = countImported,
             )
 
         assertThat(watched(countImported = false).watchedVideoIds).isEmpty()
         assertThat(watched(countImported = true).watchedVideoIds).containsExactly("imported")
-        assertThat(watched(countImported = true).continueWatchingIds).isEmpty()
-    }
-
-    @Test
-    fun `continue watching keeps the newest-first order of its ids`() {
-        val entries = listOf("b", "a").map { VideoHistoryEntry(it, 50, 100, 0, it, "") }
-
-        assertThat(orderContinueWatching(listOf("a", "gone", "b"), entries).map { it.videoId }).containsExactly("a", "b").inOrder()
     }
 }

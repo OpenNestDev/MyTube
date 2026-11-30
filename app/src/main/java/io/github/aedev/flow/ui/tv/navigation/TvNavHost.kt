@@ -75,7 +75,6 @@ fun TvNavHost(
                 viewModel = homeViewModel,
                 onVideoClick = onPlayVideo,
                 onPlayPlaylist = { videos, title -> onPlayPlaylist(videos, 0, title, false, null) },
-                onOpenLibrary = { onSelectRoot(FlowTab.Library.route) },
                 modifier = Modifier.fillMaxSize(),
             )
         }

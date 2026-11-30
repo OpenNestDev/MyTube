@@ -245,7 +245,6 @@ class PlayerPreferences(
         val LYRICS_PROVIDER_ENABLED_UNISON = booleanPreferencesKey("lyrics_provider_enabled_unison")
         val LYRICS_PROVIDER_ENABLED_NETEASE = booleanPreferencesKey("lyrics_provider_enabled_netease")
         val LYRICS_PROVIDER_ENABLED_AMLL = booleanPreferencesKey("lyrics_provider_enabled_amll")
-        val CONTINUE_WATCHING_ENABLED = booleanPreferencesKey("continue_watching_enabled")
         val SHOW_RELATED_VIDEOS = booleanPreferencesKey("show_related_videos")
         val SHOW_RELATED_COLLECTIONS = booleanPreferencesKey("show_related_collections")
         val HOME_VIEW_MODE = stringPreferencesKey("home_view_mode")
@@ -1997,18 +1996,6 @@ class PlayerPreferences(
         }
     }
 
-    // Continue Watching shelf enabled preference
-    val continueWatchingEnabled: Flow<Boolean> =
-        context.playerPreferencesDataStore.data
-            .map { preferences ->
-                preferences[Keys.CONTINUE_WATCHING_ENABLED] ?: true
-            }
-
-    suspend fun setContinueWatchingEnabled(enabled: Boolean) {
-        context.playerPreferencesDataStore.edit { preferences ->
-            preferences[Keys.CONTINUE_WATCHING_ENABLED] = enabled
-        }
-    }
 
     // Show related videos preference
     val showRelatedVideos: Flow<Boolean> =

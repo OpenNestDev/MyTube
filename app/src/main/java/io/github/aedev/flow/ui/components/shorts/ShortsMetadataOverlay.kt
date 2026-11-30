@@ -36,7 +36,6 @@ import androidx.compose.ui.unit.dp
 import io.github.aedev.flow.R
 import io.github.aedev.flow.data.model.ShortLinkedVideo
 import io.github.aedev.flow.data.model.ShortVideo
-import io.github.aedev.flow.data.model.Video
 import io.github.aedev.flow.ui.components.PlayingWaveform
 import io.github.aedev.flow.ui.components.layout.navigation.LocalMediaNavigator
 import io.github.aedev.flow.ui.components.shared.ChannelAvatarImage
@@ -44,7 +43,6 @@ import io.github.aedev.flow.ui.components.shared.ChannelOrganizeTarget
 import io.github.aedev.flow.ui.components.shared.FlowSubscribeButton
 import io.github.aedev.flow.ui.components.shared.FlowSubscribeButtonSize
 import io.github.aedev.flow.ui.components.shared.rememberChannelOrganizeActions
-import io.github.aedev.flow.ui.components.shared.videoMetadataLine
 import io.github.aedev.flow.ui.theme.PlayerScrimContent
 import io.github.aedev.flow.ui.theme.PlayerScrimPanel
 import io.github.aedev.flow.utils.YouTubeLink
@@ -52,7 +50,6 @@ import io.github.aedev.flow.utils.YouTubeLink
 private val AvatarSize = 36.dp
 private val ChannelRowSpacing = 8.dp
 private val TitleSpacing = 8.dp
-private val MetadataSpacing = 2.dp
 private val SoundPillSpacing = 6.dp
 private val LinkedVideoSpacing = 4.dp
 private val SubscribeToggleTouchSize = 48.dp
@@ -63,11 +60,10 @@ private val SoundBarWidth = 2.dp
 private val SoundBarMinHeight = 4.dp
 private val SoundBarMaxHeight = 12.dp
 
-/** Channel, title, views and date, the video the reel links to, and the sound it plays, down a reel's left edge. */
+/** Channel, title, the video the reel links to, and the sound it plays, down a reel's left edge. */
 @Composable
 internal fun ShortsMetadataOverlay(
     short: ShortVideo,
-    video: Video,
     isSubscribed: Boolean,
     isPlaying: Boolean,
     style: ShortsOverlayStyle,
@@ -142,20 +138,10 @@ internal fun ShortsMetadataOverlay(
             text = short.title,
             style = MaterialTheme.typography.bodyMedium.copy(shadow = ShortsOverlayDefaults.TextShadow),
             color = PlayerScrimContent,
-            maxLines = 2,
+            maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.clickable(onClick = onDescriptionClick),
         )
-
-        val metadata = videoMetadataLine(video, isUpcoming = false)
-        if (metadata.isNotBlank()) {
-            Spacer(modifier = Modifier.height(MetadataSpacing))
-            Text(
-                text = metadata,
-                style = MaterialTheme.typography.bodySmall.copy(shadow = ShortsOverlayDefaults.TextShadow),
-                color = PlayerScrimContent,
-            )
-        }
 
         short.linkedVideo?.let { linkedVideo ->
             Spacer(modifier = Modifier.height(LinkedVideoSpacing))

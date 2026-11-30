@@ -69,7 +69,6 @@ internal fun ContentSettingsScreen(
             }
             switch(ContentIndex.homeChips, viewModel.homeChips, viewModel::setHomeChips)
             switch(ContentIndex.homeNewVideosButton, viewModel.homeNewVideosButton, viewModel::setHomeNewVideosButton)
-            switch(ContentIndex.continueWatching, viewModel.continueWatching, viewModel::setContinueWatching)
             switch(ContentIndex.homeShortsShelf, viewModel.homeShortsShelf, viewModel::setHomeShortsShelf, enabled = shortsContent)
             switch(ContentIndex.homeSubscriptions, viewModel.homeSubscriptions, viewModel::setHomeSubscriptions)
             switch(ContentIndex.hideWatchedHome, viewModel.hideWatchedHome, viewModel::setHideWatchedHome)

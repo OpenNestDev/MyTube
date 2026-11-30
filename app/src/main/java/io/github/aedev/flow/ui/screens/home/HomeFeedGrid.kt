@@ -15,17 +15,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.aedev.flow.R
-import io.github.aedev.flow.data.local.VideoHistoryEntry
 import io.github.aedev.flow.data.model.Video
 import io.github.aedev.flow.ui.components.FeedGridLayout
-import io.github.aedev.flow.ui.components.home.ContinueWatchingShelf
-import io.github.aedev.flow.ui.components.home.ContinueWatchingShelfDefaults
 import io.github.aedev.flow.ui.components.layout.flowBottomContentPadding
 import io.github.aedev.flow.ui.components.shared.FlowFeedProgress
 import io.github.aedev.flow.ui.components.shared.MediaShortsShelf
 import io.github.aedev.flow.ui.components.shared.card.MediaVideoCard
 import io.github.aedev.flow.ui.components.shared.dpadFocusGroup
-import io.github.aedev.flow.ui.components.shared.feedStripCardWidth
 import io.github.aedev.flow.ui.components.shared.rememberFeedGridPlan
 
 private const val FEED_FOOTER_MIN_VIDEOS = 100
@@ -39,10 +35,7 @@ internal fun HomeFeedGrid(
     gridState: LazyGridState,
     onVideoClick: (Video) -> Unit,
     onEnrichChannelMetadata: ((Video) -> Unit)?,
-    onContinueWatchingClick: (VideoHistoryEntry) -> Unit,
-    onContinueWatchingRemove: (String) -> Unit,
     onShortClick: (List<Video>, Video) -> Unit,
-    onSeeAllHistory: () -> Unit,
     onOpenShortsFeed: () -> Unit,
     onShortsShown: (ids: List<String>) -> Unit,
     onRefresh: () -> Unit,
@@ -55,11 +48,10 @@ internal fun HomeFeedGrid(
     val videos = uiState.videos
     val channelMemoryReason = stringResource(R.string.home_reason_channel_memory)
     val rows =
-        remember(videos, feedLayout.columns, uiState.continueWatchingVideos.isNotEmpty(), showShorts && uiState.shorts.isNotEmpty()) {
+        remember(videos, feedLayout.columns, showShorts && uiState.shorts.isNotEmpty()) {
             homeFeedRows(
                 videos = videos,
                 columns = feedLayout.columns,
-                showContinueWatching = uiState.continueWatchingVideos.isNotEmpty(),
                 showShorts = showShorts && uiState.shorts.isNotEmpty(),
             )
         }
@@ -72,7 +64,6 @@ internal fun HomeFeedGrid(
             includeLastRun = !uiState.hasMorePages,
             itemsKey = rows,
         )
-    val stripCardWidth = feedStripCardWidth(feedLayout.rowWidth, ContinueWatchingShelfDefaults.CardWidth)
 
     LazyVerticalGrid(
         columns = plan.cells,
@@ -91,7 +82,6 @@ internal fun HomeFeedGrid(
             contentType = { index, row ->
                 when (row) {
                     is HomeFeedRow.VideoCard -> if (plan.isListCard(index)) HomeContentType.VideoRow else HomeContentType.VideoStacked
-                    HomeFeedRow.ContinueWatching -> HomeContentType.ContinueWatching
                     HomeFeedRow.Shorts -> HomeContentType.Shorts
                 }
             },
@@ -111,21 +101,6 @@ internal fun HomeFeedGrid(
                         reason = channelMemoryReason.takeIf { uiState.origins[row.video.id]?.kind == HomeCardOrigin.Kind.CHANNEL_MEMORY },
                         whyShown = uiState.origins[row.video.id]?.label(),
                         modifier = Modifier.testTag("home_video_card"),
-                    )
-                }
-
-                HomeFeedRow.ContinueWatching -> {
-                    ContinueWatchingShelf(
-                        entries = uiState.continueWatchingVideos,
-                        onVideoClick = { videoId ->
-                            uiState.continueWatchingVideos
-                                .find { it.videoId == videoId }
-                                ?.let(onContinueWatchingClick)
-                        },
-                        onRemove = onContinueWatchingRemove,
-                        onSeeAllClick = onSeeAllHistory,
-                        cardWidth = stripCardWidth,
-                        modifier = Modifier.testTag("home_continue_watching_shelf"),
                     )
                 }
 
@@ -177,4 +152,4 @@ internal fun HomeFeedGrid(
 }
 
 // A row-layout card and a stacked one have different trees, so each gets its own reuse pool.
-private enum class HomeContentType { VideoRow, VideoStacked, ContinueWatching, Shorts, LoadingMore, LoadMoreFailed, EndFooter }
+private enum class HomeContentType { VideoRow, VideoStacked, Shorts, LoadingMore, LoadMoreFailed, EndFooter }

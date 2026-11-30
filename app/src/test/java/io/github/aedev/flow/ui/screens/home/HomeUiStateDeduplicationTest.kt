@@ -1,6 +1,5 @@
 package io.github.aedev.flow.ui.screens.home
 
-import io.github.aedev.flow.data.local.VideoHistoryEntry
 import io.github.aedev.flow.data.model.Video
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
@@ -13,17 +12,12 @@ class HomeUiStateDeduplicationTest {
             HomeUiState(
                 videos = listOf(video("video"), video("video"), video("")),
                 shorts = listOf(video("short"), video("short")),
-                continueWatchingVideos = listOf(history("history"), history("history")),
             )
 
         val result = state.withUniqueLazyContent()
 
         assertEquals(listOf("video"), result.videos.map(Video::id))
         assertEquals(listOf("short"), result.shorts.map(Video::id))
-        assertEquals(
-            listOf("history"),
-            result.continueWatchingVideos.map(VideoHistoryEntry::videoId),
-        )
     }
 
     @Test
@@ -32,7 +26,6 @@ class HomeUiStateDeduplicationTest {
             HomeUiState(
                 videos = listOf(video("video")),
                 shorts = listOf(video("short")),
-                continueWatchingVideos = listOf(history("history")),
             )
 
         assertSame(state, state.withUniqueLazyContent())
@@ -48,15 +41,5 @@ class HomeUiStateDeduplicationTest {
             duration = 60,
             viewCount = 1,
             uploadDate = "today",
-        )
-
-    private fun history(id: String) =
-        VideoHistoryEntry(
-            videoId = id,
-            position = 1,
-            duration = 10,
-            timestamp = 1,
-            title = id,
-            thumbnailUrl = "thumbnail",
         )
 }

@@ -37,7 +37,6 @@ fun TvHomeScreen(
     viewModel: HomeViewModel,
     onVideoClick: (Video) -> Unit,
     onPlayPlaylist: (List<Video>, String) -> Unit,
-    onOpenLibrary: () -> Unit,
     modifier: Modifier = Modifier,
     settings: TvHomeViewModel = hiltViewModel(),
 ) {
@@ -96,7 +95,6 @@ fun TvHomeScreen(
                 onVideoClick = onVideoClick,
                 onPlayMix = onPlayPlaylist,
                 onShortClick = {},
-                onNavigateToHistory = onOpenLibrary,
                 onOpenShortsFeed = {},
                 showShorts = false,
             )

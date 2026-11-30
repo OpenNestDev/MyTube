@@ -53,7 +53,6 @@ import androidx.media3.common.VideoSize
 import androidx.media3.ui.PlayerView
 import io.github.aedev.flow.R
 import io.github.aedev.flow.data.model.ShortVideo
-import io.github.aedev.flow.data.model.toVideo
 import io.github.aedev.flow.player.GlobalPlayerState
 import io.github.aedev.flow.player.shorts.ShortsPlayerPool
 import io.github.aedev.flow.player.toDisplayAspectRatioOrNull
@@ -110,7 +109,6 @@ internal fun ShortsReelPage(
     val playerPool = remember { ShortsPlayerPool.getInstance() }
     val renderedVideoIds = playerPool.renderedVideoIds.collectAsState()
     val firstFrameShown by remember(short.id) { derivedStateOf { short.id in renderedVideoIds.value } }
-    val video = remember(short) { short.toVideo() }
 
     val isLiked by remember(short.id) { viewModel.isVideoLikedState(short.id) }.collectAsState()
     val isSubscribed by remember(short.channelId) { viewModel.isChannelSubscribedState(short.channelId) }.collectAsState()
@@ -355,7 +353,6 @@ internal fun ShortsReelPage(
             ) {
                 ShortsMetadataOverlay(
                     short = short,
-                    video = video,
                     isSubscribed = isSubscribed,
                     isPlaying = isActive && pageState.isPlaying,
                     style = style,
@@ -387,7 +384,6 @@ internal fun ShortsReelPage(
                         },
                     onCommentsClick = actions.onCommentsClick,
                     isSaved = isSaved,
-                    saveLabel = if (style.showRailLabels) stringResource(R.string.action_save) else "",
                     onSaveClick = {
                         viewModel.toggleSaveShort(short)
                         if (style.toastOnSave) {
@@ -396,13 +392,8 @@ internal fun ShortsReelPage(
                         }
                         haptic.performHapticFeedback(toggleHapticType(nowOn = !isSaved))
                     },
-                    shareLabel = if (style.showRailLabels) stringResource(R.string.action_share) else "",
                     onShareClick = actions.onShareClick,
-                    moreLabel = if (style.showRailLabels) stringResource(R.string.cd_more_options) else "",
                     onMoreClick = actions.onMoreClick,
-                    channelAvatarUrl = short.channelThumbnailUrl,
-                    channelName = short.channelName,
-                    isDiscSpinning = isActive && pageState.isPlaying,
                 )
             }
         }

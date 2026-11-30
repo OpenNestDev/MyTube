@@ -10,7 +10,6 @@ import io.github.aedev.flow.data.engagement.FeedInvalidationBus
 import io.github.aedev.flow.data.feed.FeedPrefetchQueue
 import io.github.aedev.flow.data.local.HomeFeedCacheRepository
 import io.github.aedev.flow.data.local.SubscriptionRepository
-import io.github.aedev.flow.data.local.ViewHistory
 import io.github.aedev.flow.data.local.WatchProgressStore
 import io.github.aedev.flow.data.model.Video
 import io.github.aedev.flow.data.recommendation.ChannelMemoryRepository
@@ -55,7 +54,6 @@ class HomeViewModel
         private val feedSources: HomeFeedSources,
         private val homeSubscriptionUploads: HomeSubscriptionUploads,
         private val persistentHomeFeedCache: HomeFeedCacheRepository,
-        private val viewHistory: ViewHistory,
         private val watchProgress: WatchProgressStore,
         private val channelMemory: ChannelMemoryRepository,
         private val chipFeeds: HomeChipFeeds,
@@ -224,28 +222,16 @@ class HomeViewModel
                     watchProgress.videoProgress,
                     playerPreferences.hideWatchedVideosFromHome,
                     playerPreferences.watchedThreshold.combine(playerPreferences.countImportedAsWatched, ::Pair),
-                    playerPreferences.continueWatchingEnabled,
                     playerPreferences.hideWatchedShorts,
-                ) { history, hideWatched, (threshold, countImported), continueWatchingEnabled, hideWatchedShorts ->
+                ) { history, hideWatched, (threshold, countImported), hideWatchedShorts ->
                     filterHomeHistory(
                         history = history,
                         hideWatchedVideos = hideWatched,
                         watchedThreshold = threshold,
                         countImported = countImported,
-                        continueWatchingEnabled = continueWatchingEnabled,
                         hideWatchedShorts = hideWatchedShorts,
                     )
-                }.map { result ->
-                    val entries =
-                        if (result.continueWatchingIds.isEmpty()) {
-                            emptyList()
-                        } else {
-                            viewHistory.getEntries(
-                                result.continueWatchingIds,
-                            )
-                        }
-                    result to orderContinueWatching(result.continueWatchingIds, entries)
-                }.collect { (result, continueWatching) ->
+                }.collect { result ->
                     session.watchedVideoIds.value = result.watchedVideoIds
                     session.watchedShortIds.value = result.watchedShortIds
                     _uiState.update { state ->
@@ -254,11 +240,7 @@ class HomeViewModel
                         if (videos != state.videos || shorts != state.shorts) {
                             HomeFeedCache.update(videos, shorts)
                         }
-                        state.copy(
-                            videos = videos,
-                            shorts = shorts,
-                            continueWatchingVideos = continueWatching,
-                        )
+                        state.copy(videos = videos, shorts = shorts)
                     }
                 }
             }
@@ -353,12 +335,6 @@ class HomeViewModel
 
         /** The viewer's retry after a load-more that failed; the next scroll retries too. */
         fun retryLoadMore() = loadMore.retryLoadMore()
-
-        fun removeContinueWatchingEntry(videoId: String) {
-            viewModelScope.launch {
-                viewHistory.clearVideoHistory(videoId)
-            }
-        }
 
         private fun dropChannelFromFeed(
             channelId: String,
