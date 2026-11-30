@@ -33,6 +33,9 @@ import io.github.aedev.flow.ui.components.shared.FlowToggleOption
 import io.github.aedev.flow.ui.screens.music.MusicCastViewModel
 import io.github.aedev.flow.ui.screens.playon.LocalPlayOn
 import io.github.aedev.flow.ui.screens.playon.PlayOnButton
+import io.github.aedev.flow.ui.components.videoplayer.controls.PlayerPillIconButton
+import io.github.aedev.flow.ui.theme.PlayerScrimAffordance
+import io.github.aedev.flow.ui.theme.PlayerScrimContent
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -71,21 +74,28 @@ fun PlayerTopBar(
                             .clip(androidx.compose.foundation.shape.CircleShape)
                             .background(contentColor.copy(alpha = 0.35f)),
                     )
-                    Text(
-                        text =
-                            (elsewhere ?: castTo)?.let { stringResource(R.string.play_on_playing_on, it) }
-                                ?: playingFrom.takeIf { it.isNotBlank() }?.let { stringResource(R.string.playing_from) + " " + it }
-                                ?: stringResource(R.string.now_playing),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = contentColor.copy(alpha = 0.7f),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        textAlign = TextAlign.Center,
-                    )
+                    // On a scrim pill: the cover runs up under this line, and bright art swallowed it bare.
+                    androidx.compose.material3.Surface(
+                        color = PlayerScrimAffordance,
+                        contentColor = PlayerScrimContent,
+                        shape = androidx.compose.foundation.shape.CircleShape,
+                    ) {
+                        Text(
+                            text =
+                                (elsewhere ?: castTo)?.let { stringResource(R.string.play_on_playing_on, it) }
+                                    ?: playingFrom.takeIf { it.isNotBlank() }?.let { stringResource(R.string.playing_from) + " " + it }
+                                    ?: stringResource(R.string.now_playing),
+                            style = MaterialTheme.typography.labelLarge,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                        )
+                    }
                 }
             }
         },
-        navigationIcon = { MusicSettingsMenu(contentColor) },
+        navigationIcon = { MusicSettingsMenu() },
         actions = {
             MusicCastButton(cast)
             PlayOnButton(tint = contentColor)
@@ -121,20 +131,22 @@ internal fun PlayerModeSwitch(
 }
 
 private val ModeSwitchWidth = 208.dp
+private val MenuButtonSize = 40.dp
+private val MenuIconSize = 24.dp
 
 /** MyTube: the music settings from the player's top: its look, lyrics, language, playback and sound. */
 @Composable
-private fun MusicSettingsMenu(tint: Color) {
+private fun MusicSettingsMenu() {
     val navigator = io.github.aedev.flow.ui.components.layout.navigation.LocalMediaNavigator.current
     var open by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
     androidx.compose.foundation.layout.Box {
-        androidx.compose.material3.IconButton(onClick = { open = true }) {
-            androidx.compose.material3.Icon(
-                androidx.compose.material.icons.Icons.Rounded.MoreHoriz,
-                contentDescription = stringResource(R.string.more_options),
-                tint = tint,
-            )
-        }
+        PlayerPillIconButton(
+            onClick = { open = true },
+            icon = androidx.compose.material.icons.Icons.Rounded.MoreHoriz,
+            contentDescription = stringResource(R.string.more_options),
+            buttonSize = MenuButtonSize,
+            iconSize = MenuIconSize,
+        )
         androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             fun go(target: io.github.aedev.flow.ui.components.settings.SettingsTarget) {
                 open = false
