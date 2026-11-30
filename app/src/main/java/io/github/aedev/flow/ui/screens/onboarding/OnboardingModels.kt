@@ -14,6 +14,7 @@ enum class OnboardingStep(
     @StringRes val labelRes: Int?,
 ) {
     WELCOME(null),
+    LOOK(R.string.onboarding_step_look),
     INTERESTS(R.string.onboarding_step_interests),
     CHANNELS(R.string.onboarding_step_channels),
     ARTISTS(R.string.onboarding_step_artists),

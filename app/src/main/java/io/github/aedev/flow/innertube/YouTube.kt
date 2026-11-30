@@ -169,6 +169,9 @@ import kotlin.random.Random
  */
 object YouTube {
     private val innerTube = InnerTube()
+
+    /** For [YouTubeAccountApi], whose signed-in calls share this client's session and locale. */
+    internal val accountInnerTube: InnerTube get() = innerTube
     private val bodyGate = InnerTubeBodyGate()
     private const val CHANNEL_VIDEOS_PARAMS = "EgZ2aWRlb3PyBgQKAjoA"
     private const val CHANNEL_LIVE_PARAMS = "EgdzdHJlYW1z8gYECgJ6AA%3D%3D"
@@ -335,7 +338,9 @@ object YouTube {
                     query = query.takeIf { continuation == null },
                     params = params?.takeIf { continuation == null },
                     continuation = continuation,
-                    anonymous = true,
+                    // MyTube: signed in, search goes as the account, so YouTube keeps it in the
+                    // account's search history and ranks results for it, as the official app does.
+                    anonymous = innerTube.cookie == null,
                     includeVisitorData = true,
                 ).parsedBody<JsonObject>()
                 .toSearchResultsPage()

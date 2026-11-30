@@ -187,26 +187,14 @@ fun PlayerMainActionButtons(
     ) {
         SplitCapsuleButton(
             active = isDownloaded,
-            shape =
-                RoundedCornerShape(
-                    topStart = 50.dp,
-                    topEnd = 6.dp,
-                    bottomStart = 50.dp,
-                    bottomEnd = 6.dp,
-                ),
+            shape = RoundButton,
             icon = if (isDownloaded) Icons.Rounded.OfflinePin else Icons.Outlined.Download,
             contentDescription = stringResource(R.string.download),
             onClick = onDownloadClick,
         )
         SplitCapsuleButton(
             active = isLiked,
-            shape =
-                RoundedCornerShape(
-                    topStart = 6.dp,
-                    topEnd = 50.dp,
-                    bottomStart = 6.dp,
-                    bottomEnd = 50.dp,
-                ),
+            shape = RoundButton,
             icon = if (isLiked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
             contentDescription = stringResource(R.string.like),
             onClick = onLikeClick,
@@ -231,32 +219,21 @@ private fun SplitCapsuleButton(
     val scheme = MaterialTheme.colorScheme
     val containerColor by animateColorAsState(
         targetValue =
-            if (active) {
-                scheme.primary
-            } else {
-                scheme.onPrimary.copy(alpha = 0.7f)
-            },
+            // MyTube: OpenTune's round glass buttons, white at a sixth over the cover.
+            if (active) Color.White.copy(alpha = 0.28f) else Color.White.copy(alpha = 0.16f),
         animationSpec = tween(durationMillis = 250),
         label = "capsuleContainer",
     )
     val contentColor by animateColorAsState(
         targetValue =
-            if (active) {
-                scheme.onPrimary
-            } else {
-                // Contrast-check against what the eye sees: the translucent pill over the surface.
-                readableAccentOn(
-                    container = lerp(scheme.surface, scheme.onPrimary, 0.7f),
-                    accent = scheme.primary,
-                )
-            },
+            if (active) scheme.primary else Color.White,
         animationSpec = tween(durationMillis = 250),
         label = "capsuleContent",
     )
     Box(
         modifier =
             Modifier
-                .size(width = 50.dp, height = 42.dp)
+                .size(44.dp)
                 .clip(shape)
                 .background(containerColor)
                 .combinedClickable(
@@ -273,3 +250,6 @@ private fun SplitCapsuleButton(
         )
     }
 }
+
+/** OpenTune's player buttons are full circles. */
+private val RoundButton = RoundedCornerShape(percent = 50)

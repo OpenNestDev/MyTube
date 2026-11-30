@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.components.musicplayer.sheet
 
+import io.github.aedev.flow.ui.components.shared.LocalGlassBlur
+import io.github.aedev.flow.ui.components.shared.glassBlur
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -322,6 +324,7 @@ internal fun UnifiedMusicPlayerSheet(
                         },
                 )
             }
+            val glassMiniBar = LocalGlassBlur.current.enabled
             Box(
                 modifier =
                     Modifier
@@ -354,10 +357,11 @@ internal fun UnifiedMusicPlayerSheet(
                                 placeable.placeRelative(startPx, 0)
                             }
                         }.shadow(
-                            elevation = cardShadowElevation,
+                            // A shadow under see-through glass shows through it as a smudge.
+                            elevation = if (glassMiniBar) 0.dp else cardShadowElevation,
                             shape = cardShape,
                             clip = false,
-                        ).background(cardColor, cardShape)
+                        ).then(if (glassMiniBar) Modifier.glassBlur(cardColor, cardShape) else Modifier.background(cardColor, cardShape))
                         .clip(cardShape)
                         .layout { measurable, constraints ->
                             val fullHeightPx = containerHeightPx.roundToInt()

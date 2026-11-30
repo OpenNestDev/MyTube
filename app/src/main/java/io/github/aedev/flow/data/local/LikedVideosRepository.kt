@@ -1,5 +1,7 @@
 package io.github.aedev.flow.data.local
 
+import io.github.aedev.flow.innertube.YouTubeAccountApi
+import io.github.aedev.flow.data.account.AccountSync
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.MutablePreferences
@@ -47,6 +49,7 @@ class LikedVideosRepository private constructor(
      * Like a video
      */
     suspend fun likeVideo(videoInfo: LikedVideoInfo) {
+        AccountSync.push("like") { YouTubeAccountApi.rate(videoInfo.videoId, YouTubeAccountApi.Rating.LIKE) }
         dataStore.edit { preferences ->
             // A like re-applied by sync or a restore carries less than an enriched record already holds.
             val stored = preferences[videoKey(videoInfo.videoId)]?.let(::deserializeVideo)
@@ -73,6 +76,7 @@ class LikedVideosRepository private constructor(
      * Dislike a video (removes like if exists)
      */
     suspend fun dislikeVideo(videoId: String) {
+        AccountSync.push("dislike") { YouTubeAccountApi.rate(videoId, YouTubeAccountApi.Rating.DISLIKE) }
         dataStore.edit { preferences ->
             preferences[likeStateKey(videoId)] = "DISLIKED"
 
@@ -107,6 +111,7 @@ class LikedVideosRepository private constructor(
      * Remove like/dislike from a video
      */
     suspend fun removeLikeState(videoId: String) {
+        AccountSync.push("rating removal") { YouTubeAccountApi.rate(videoId, YouTubeAccountApi.Rating.NONE) }
         dataStore.edit { preferences ->
             preferences.remove(likeStateKey(videoId))
 

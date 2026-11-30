@@ -37,7 +37,7 @@ data class MusicPlayerUiState(
     val lyricsTextAlign: String = LYRICS_ALIGN_CENTER,
     val lyricsShowTranslation: Boolean = true,
     val lyricsShowRomanization: Boolean = true,
-    val lyricsAutoRomanize: Boolean = false,
+    val lyricsAutoRomanize: Boolean = true,
     val lyricsRomanizationOnly: Boolean = false,
     val lyricsKeepScreenOn: Boolean = false,
     val lyricsBlurOtherLines: Boolean = true,

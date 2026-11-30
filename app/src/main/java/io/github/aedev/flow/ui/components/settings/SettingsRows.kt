@@ -164,7 +164,7 @@ private fun InfoRow(
         modifier = Modifier.dpadFocusStop(shape),
         verticalAlignment = Alignment.CenterVertically,
         shapes = ListItemDefaults.shapes(shape = shape),
-        colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         leadingContent = icon?.let { { Icon(imageVector = it, contentDescription = null) } },
         supportingContent = value?.let { { Text(it) } },
     ) {
@@ -180,6 +180,7 @@ fun SettingsGroupScope.option(
     onClick: () -> Unit,
     supportingText: String? = null,
     enabled: Boolean = true,
+    labelFontFamily: androidx.compose.ui.text.font.FontFamily? = null,
 ) = row(key) { shape ->
     FlowSelectionRow(
         title = label,
@@ -188,6 +189,7 @@ fun SettingsGroupScope.option(
         onClick = onClick,
         enabled = enabled,
         shape = shape,
+        titleFontFamily = labelFontFamily,
     )
 }
 

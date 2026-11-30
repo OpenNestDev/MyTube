@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui.startup
 
+import androidx.compose.ui.graphics.toArgb
 import android.os.Build
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
@@ -130,6 +131,18 @@ internal fun FlowRoot(
         val splashTone = splashTone(MaterialTheme.colorScheme.background)
         val selectedIcon by appIconController.selected.collectAsState(initial = null)
         LaunchedEffect(splashTone, selectedIcon) { splashController.rememberTheme(splashTone, appIconController.activeSuffix()) }
+        // MyTube: the launcher icon, splash and notifications wear the palette's colour. Unless an
+        // icon of another design was picked, the badge switches to the nearest colour, a moment after
+        // the palette settles so browsing themes does not reshuffle the launcher.
+        val accent = MaterialTheme.colorScheme.primary.toArgb()
+        val rootContext = androidx.compose.ui.platform.LocalContext.current
+        LaunchedEffect(accent, selectedIcon) {
+            io.github.aedev.flow.ui.theme.ThemeAccent.remember(rootContext, accent)
+            if (!io.github.aedev.flow.util.AppIcons.followsPalette(selectedIcon)) return@LaunchedEffect
+            kotlinx.coroutines.delay(1_500)
+            val wanted = io.github.aedev.flow.util.AppIcons.paletteIconFor(accent)
+            if (appIconController.activeSuffix() != wanted) appIconController.apply(wanted)
+        }
 
         // Date preferences: five DataStore flows used to be opened per video card,
         // metadata line, info section, description sheet and info dialog.

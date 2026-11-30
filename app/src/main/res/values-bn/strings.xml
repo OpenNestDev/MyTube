@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ফ্লো</string>
+    <string name="app_name">MyTube</string>
     <string name="subscriptions_search_placeholder">সাবস্ক্রিপশন অনুসন্ধান করুন ..।</string>
     <string name="subscriptions_sort_label">চ্যানেলগুলো সাজান</string>
     <string name="subscriptions_sort_default">ডিফল্ট</string>
@@ -51,7 +51,7 @@
     <string name="copy_logs">লগ কপি করুন</string>
     <string name="logs_copied">লগ কপি হয়েছে</string>
     <string name="logs_copy_failed">লগ কপি করা সম্ভব হয়নি</string>
-    <string name="channel_error_log_clip_label">Flow চ্যানেলের ত্রুটি লগ</string>
+    <string name="channel_error_log_clip_label">MyTube চ্যানেলের ত্রুটি লগ</string>
     <string name="shorts">শর্টস</string>
     <string name="failed_to_load_channel">চ্যানেল লোড করা সম্ভব হয়নি</string>
     <string name="subscribers">সাবস্ক্রাইবার</string>

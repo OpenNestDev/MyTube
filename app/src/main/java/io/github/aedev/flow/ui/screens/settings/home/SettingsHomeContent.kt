@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui.screens.settings.home
 
+import io.github.aedev.flow.ui.screens.settings.integrations.youTubeAccountShortcut
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -48,14 +49,8 @@ internal fun SettingsListScope.homeContent(
     state: SettingsHomeState,
     actions: SettingsHomeActions,
 ) {
-    item(HomeIndex.persona.key) {
-        PersonaEntryCard(
-            persona = state.persona,
-            selected = state.selected == SettingsDestination.TASTE,
-            onOpen = { actions.onOpen(SettingsTarget(SettingsDestination.TASTE)) },
-            modifier = state.selectedFocusModifier(SettingsDestination.TASTE),
-        )
-    }
+    // MyTube: the YouTube account first, as one row that opens its page, as YouTube's "You" page has it.
+    if (!onTv) youTubeAccountShortcut(onOpen = { actions.onOpen(SettingsTarget(SettingsDestination.INTEGRATIONS)) })
 
     fun SettingsGroupScope.page(destination: SettingsDestination) =
         nav(
@@ -70,6 +65,8 @@ internal fun SettingsListScope.homeContent(
     // TV Home has no logo to long-press.
     val deepFlowHint = R.string.deep_flow_long_press_hint.takeUnless { onTv }
     group(key = "home.engine", header = R.string.settings_flow_engine_header, footer = deepFlowHint) {
+        // MyTube: "Your taste" as an ordinary row here rather than a card above everything.
+        page(SettingsDestination.TASTE)
         row(HomeIndex.deepFlow.key) { shape ->
             FlowSwitchRow(
                 title = stringResource(HomeIndex.deepFlow.title),
@@ -80,7 +77,8 @@ internal fun SettingsListScope.homeContent(
                 shape = shape,
             )
         }
-        row(HomeIndex.deepFlowDuration.key) { shape ->
+        // The rest only matter while Deep mode is on, so they appear with it.
+        if (state.deepFlow.active) row(HomeIndex.deepFlowDuration.key) { shape ->
             FlowNavRow(
                 title = stringResource(HomeIndex.deepFlowDuration.title),
                 supportingText = deepFlowDurationLabel(state.deepFlow.expireHours),
@@ -89,19 +87,19 @@ internal fun SettingsListScope.homeContent(
                 shape = shape,
             )
         }
-        switch(
+        if (state.deepFlow.active) switch(
             HomeIndex.deepFlowHistory,
             checked = state.deepFlow.saveToHistory,
             onCheckedChange = actions.onSaveHistoryChange,
             icon = HomeRowIcons.DeepFlowHistory,
         )
-        switch(
+        if (state.deepFlow.active) switch(
             HomeIndex.deepFlowScrobble,
             checked = state.deepFlow.scrobble,
             onCheckedChange = actions.onScrobbleChange,
             icon = HomeRowIcons.DeepFlowScrobble,
         )
-        switch(
+        if (state.deepFlow.active) switch(
             HomeIndex.deepFlowOnSearch,
             checked = state.deepFlow.showOnSearch,
             onCheckedChange = actions.onShowOnSearchChange,

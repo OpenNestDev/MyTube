@@ -1,5 +1,8 @@
 package io.github.aedev.flow.ui.components.layout.navigation
 
+import io.github.aedev.flow.ui.components.shared.glassBlur
+import io.github.aedev.flow.ui.components.shared.LocalGlassBlur
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreHoriz
@@ -40,9 +43,11 @@ internal fun FlowNavigationBar(
     val iconPosition = if (horizontalItems) NavigationItemIconPosition.Start else NavigationItemIconPosition.Top
     val (barTabs, overflowTabs) = splitTabsForOverflow(tabs, MAX_BAR_TABS)
 
+    val glass = LocalGlassBlur.current.enabled
+    val surface = MaterialTheme.colorScheme.surface
     ShortNavigationBar(
-        modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.surface,
+        modifier = if (glass) modifier.glassBlur(surface) else modifier,
+        containerColor = if (glass) Color.Transparent else surface,
         arrangement =
             if (horizontalItems) ShortNavigationBarArrangement.Centered else ShortNavigationBarArrangement.EqualWeight,
     ) {

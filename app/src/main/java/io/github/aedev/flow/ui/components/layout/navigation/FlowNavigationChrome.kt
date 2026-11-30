@@ -1,5 +1,12 @@
 package io.github.aedev.flow.ui.components.layout.navigation
 
+import io.github.aedev.flow.ui.components.shared.glassBlur
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.windowInsetsTopHeight
+import io.github.aedev.flow.ui.components.shared.LocalGlassBlur
+import dev.chrisbanes.haze.hazeSource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -104,7 +111,10 @@ fun FlowNavigationChrome(
 ) {
     val usesRail = flowUsesNavigationRail()
     val showRail = usesRail && railVisible
-    val shrinks = !usesRail && barLook.style == NavBarStyle.FLOATING && barLook.scroll == NavBarScroll.SHRINK
+    // The dock always shrinks while a page scrolls down; the floating bar only when set to.
+    val shrinks =
+        !usesRail &&
+            (barLook.style == NavBarStyle.DOCK || (barLook.style == NavBarStyle.FLOATING && barLook.scroll == NavBarScroll.SHRINK))
     SideEffect { barScrollState?.shrinks = shrinks }
     val shrinkOnScroll =
         if (barScrollState != null && barScrollState.shrinks) {
@@ -145,7 +155,12 @@ fun FlowNavigationChrome(
                         },
                     ),
         ) {
-            content()
+            // The page draws into the window's Haze source, which the bars and mini player blur.
+            val glassState = LocalGlassBlur.current.state
+            Box(if (glassState != null) Modifier.fillMaxSize().hazeSource(glassState) else Modifier.fillMaxSize()) { content() }
+            // MyTube: OpenTune's frosted status bar. Pages scroll under it blurred rather than sharp;
+            // Shorts keeps its video clear to the top.
+            if (glassState != null && selectedTab != FlowTab.Shorts) StatusBarFrost(Modifier.align(Alignment.TopCenter))
             if (!usesRail) {
                 NavigationBarSlot(
                     tabs = tabs,
@@ -209,6 +224,17 @@ private fun BoxScope.NavigationBarSlot(
                 )
             }
 
+            NavBarStyle.DOCK -> {
+                MyTubeDock(
+                    tabs = tabs,
+                    selectedTab = selectedTab,
+                    onTabSelected = onTabSelected,
+                    // Never shrunk over Shorts: swiping between videos is not scrolling a page.
+                    compact = scrollState?.isCollapsed == true && selectedTab != FlowTab.Shorts,
+                    modifier = barModifier,
+                )
+            }
+
             NavBarStyle.FLOATING -> {
                 FlowFloatingNavigationBar(
                     tabs = tabs,
@@ -222,4 +248,15 @@ private fun BoxScope.NavigationBarSlot(
             }
         }
     }
+}
+
+/** A glass strip over the status bar: what scrolls beneath it is blurred and tinted, so the icons stay readable. */
+@Composable
+private fun StatusBarFrost(modifier: Modifier) {
+    Box(
+        modifier
+            .fillMaxWidth()
+            .windowInsetsTopHeight(WindowInsets.statusBars)
+            .glassBlur(MaterialTheme.colorScheme.background),
+    )
 }

@@ -1,5 +1,12 @@
 package io.github.aedev.flow.ui.components.musicplayer.full
 
+import androidx.compose.material.icons.rounded.MoreHoriz
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
@@ -52,20 +59,24 @@ fun PlayerTopBar(
             if (modeSwitch != null) {
                 modeSwitch()
             } else {
+                // MyTube: OpenTune's top: a grab handle over one quiet line of where it plays from.
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    Text(
-                        text = stringResource(R.string.now_playing),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.sp,
-                        color = contentColor.copy(alpha = 0.9f),
+                    androidx.compose.foundation.layout.Box(
+                        Modifier
+                            .padding(bottom = 6.dp)
+                            .size(width = 36.dp, height = 5.dp)
+                            .clip(androidx.compose.foundation.shape.CircleShape)
+                            .background(contentColor.copy(alpha = 0.35f)),
                     )
                     Text(
-                        text = (elsewhere ?: castTo)?.let { stringResource(R.string.play_on_playing_on, it) } ?: playingFrom,
-                        style = MaterialTheme.typography.bodyMedium,
+                        text =
+                            (elsewhere ?: castTo)?.let { stringResource(R.string.play_on_playing_on, it) }
+                                ?: playingFrom.takeIf { it.isNotBlank() }?.let { stringResource(R.string.playing_from) + " " + it }
+                                ?: stringResource(R.string.now_playing),
+                        style = MaterialTheme.typography.labelLarge,
                         color = contentColor.copy(alpha = 0.7f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -74,6 +85,7 @@ fun PlayerTopBar(
                 }
             }
         },
+        navigationIcon = { MusicSettingsMenu(contentColor) },
         actions = {
             MusicCastButton(cast)
             PlayOnButton(tint = contentColor)
@@ -109,3 +121,55 @@ internal fun PlayerModeSwitch(
 }
 
 private val ModeSwitchWidth = 208.dp
+
+/** MyTube: the music settings from the player's top: its look, lyrics, language, playback and sound. */
+@Composable
+private fun MusicSettingsMenu(tint: Color) {
+    val navigator = io.github.aedev.flow.ui.components.layout.navigation.LocalMediaNavigator.current
+    var open by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    androidx.compose.foundation.layout.Box {
+        androidx.compose.material3.IconButton(onClick = { open = true }) {
+            androidx.compose.material3.Icon(
+                androidx.compose.material.icons.Icons.Rounded.MoreHoriz,
+                contentDescription = stringResource(R.string.more_options),
+                tint = tint,
+            )
+        }
+        androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            fun go(target: io.github.aedev.flow.ui.components.settings.SettingsTarget) {
+                open = false
+                navigator.openSettings(target)
+            }
+            val target = { d: io.github.aedev.flow.ui.components.settings.SettingsDestination, highlight: String? ->
+                io.github.aedev.flow.ui.components.settings.SettingsTarget(d, highlight = highlight)
+            }
+            androidx.compose.material3.DropdownMenuItem(
+                text = { Text(stringResource(R.string.player_appearance_title)) },
+                onClick = { go(target(io.github.aedev.flow.ui.components.settings.SettingsDestination.PLAYER_APPEARANCE, null)) },
+            )
+            androidx.compose.material3.DropdownMenuItem(
+                text = { Text(stringResource(R.string.music_settings_lyrics)) },
+                onClick = { go(target(io.github.aedev.flow.ui.components.settings.SettingsDestination.PLAYBACK, "playback.lyrics_on_demand")) },
+            )
+            androidx.compose.material3.DropdownMenuItem(
+                text = { Text(stringResource(R.string.settings_language_region_title)) },
+                onClick = { go(target(io.github.aedev.flow.ui.components.settings.SettingsDestination.LANGUAGE_REGION, null)) },
+            )
+            androidx.compose.material3.DropdownMenuItem(
+                text = { Text(stringResource(R.string.settings_playback_title)) },
+                onClick = { go(target(io.github.aedev.flow.ui.components.settings.SettingsDestination.PLAYBACK, null)) },
+            )
+            androidx.compose.material3.DropdownMenuItem(
+                text = { Text(stringResource(R.string.equalizer)) },
+                onClick = {
+                    open = false
+                    navigator.openEqualizer()
+                },
+            )
+            androidx.compose.material3.DropdownMenuItem(
+                text = { Text(stringResource(R.string.settings_music_home_title)) },
+                onClick = { go(target(io.github.aedev.flow.ui.components.settings.SettingsDestination.MUSIC_HOME, null)) },
+            )
+        }
+    }
+}

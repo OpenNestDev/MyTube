@@ -59,6 +59,7 @@ fun FlowAlertDialog(
     properties: DialogProperties = DialogProperties(),
 ) {
     BasicAlertDialog(onDismissRequest = onDismissRequest, modifier = modifier, properties = properties) {
+        KeepImmersive()
         Surface(
             modifier = Modifier.ignoreHeldOk(),
             shape = AlertDialogDefaults.shape,

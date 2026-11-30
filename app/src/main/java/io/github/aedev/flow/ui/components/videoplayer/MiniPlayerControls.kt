@@ -57,81 +57,6 @@ import io.github.aedev.flow.ui.utils.LocalWindowSizeClass
 import io.github.aedev.flow.ui.utils.isMediumWidth
 
 /**
- * The controls and progress bar that sit on the floating mini player. Sized at the settled mini
- * size and counter-scaled by the constant `expandedVideoWidth / miniWidth`, so the parent's morph
- * scale renders them 1:1 in the mini window with no per-frame measure; they pop and fade in over
- * the last stretch of the collapse.
- */
-@Composable
-internal fun BoxScope.MiniPlayerControlsLayer(
-    state: PlayerDraggableState,
-    miniWidth: Float,
-    miniHeight: Float,
-    expandedVideoWidth: Float,
-    progress: () -> Float,
-    miniControls: @Composable (() -> Float) -> Unit,
-) {
-    val miniControlsVisible by remember(state) {
-        derivedStateOf { state.expandFraction.value > 0.6f && state.openOrigin == null }
-    }
-    if (!miniControlsVisible) return
-    val density = LocalDensity.current
-    val controlsScale = expandedVideoWidth / miniWidth.coerceAtLeast(1f)
-    val fractionProvider = remember(state) { { state.expandFraction.value } }
-    Box(
-        modifier =
-            Modifier
-                .size(with(density) { miniWidth.toDp() }, with(density) { miniHeight.toDp() })
-                .graphicsLayer {
-                    val controlsProgress = ((state.expandFraction.value - 0.6f) / 0.25f).coerceIn(0f, 1f)
-                    transformOrigin = TransformOrigin(0f, 0f)
-                    val pop = lerpClamped(0.96f, 1f, controlsProgress)
-                    scaleX = controlsScale * pop
-                    scaleY = controlsScale * pop
-                    alpha = controlsProgress
-                    compositingStrategy = CompositingStrategy.ModulateAlpha
-                    shape = RoundedCornerShape(MINI_PLAYER_CORNER_RADIUS_DP.dp)
-                    clip = true
-                },
-    ) {
-        miniControls(fractionProvider)
-
-        LinearProgressIndicator(
-            progress = progress,
-            modifier =
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .height(2.dp)
-                    .graphicsLayer {
-                        alpha = ((state.expandFraction.value - 0.72f) / 0.18f).coerceIn(0f, 1f)
-                        compositingStrategy = CompositingStrategy.ModulateAlpha
-                    },
-            color = MaterialTheme.colorScheme.primary,
-            trackColor = Color.Transparent,
-        )
-
-        AnimatedVisibility(
-            visible = state.isCloseArmed,
-            enter = fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()),
-            exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
-        ) {
-            Box(
-                modifier = Modifier.fillMaxSize().background(PlayerScrimGestureHud),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Close,
-                    contentDescription = null,
-                    tint = PlayerScrimContent,
-                    modifier = Modifier.size(32.dp),
-                )
-            }
-        }
-    }
-}
-
-/**
  * Mini Player Controls - Dynamically arranges Play/Pause, Rewind/FastForward, and Next/Previous.
  */
 @Composable
@@ -147,40 +72,37 @@ internal fun MiniPlayerControls(
     onPrevious: () -> Unit,
     onClose: () -> Unit,
 ) {
-    val isWideWindow = LocalWindowSizeClass.current.isMediumWidth
-
-    val scaleMult = sizeScale.coerceIn(1f, 1.6f)
-
-    val baseTouchSize = if (isWideWindow) 44.dp else 36.dp
-    val baseBgSize = if (isWideWindow) 34.dp else 24.dp
-    val baseIconSize = if (isWideWindow) 30.dp else 24.dp
-    val finalTouchSize = baseTouchSize * scaleMult
-    val finalBgSize = baseBgSize * scaleMult
-    val finalIconSize = baseIconSize * scaleMult
-    val topTouchSize = if (isWideWindow) 50.dp else 42.dp
-    val topBgSize = if (isWideWindow) 42.dp else 34.dp
-
-    Box(
-        modifier = Modifier.fillMaxSize(),
-    ) {
+    // MyTube: YouTube's floating player. A small close in the video's top corner, and back, play or pause
+    // and forward in the dark bar docked under the video ([MiniPlayerChrome] draws the bar).
+    Box(modifier = Modifier.fillMaxSize()) {
         IconButton(
-            onClick = onPlayPause,
-            modifier =
-                Modifier
-                    .align(Alignment.TopStart)
-                    .padding(4.dp)
-                    .size(topTouchSize),
+            onClick = {
+                EnhancedPlayerManager.getInstance().stop()
+                GlobalPlayerState.hideMiniPlayer()
+                onClose()
+            },
+            modifier = Modifier.align(Alignment.TopEnd).size(36.dp),
         ) {
-            MiniPlayerButtonBackground(
-                backgroundSize = topBgSize,
-                backgroundColor = PlayerScrimMiniTopButton,
-            ) {
+            Icon(
+                imageVector = Icons.Rounded.Close,
+                contentDescription = stringResource(R.string.close),
+                tint = PlayerScrimContent,
+                modifier = Modifier.size(20.dp),
+            )
+        }
+        Row(
+            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(MiniControlBarHeight),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (showNextPrevControls && !showSkipControls) {
+                MiniBarButton(Icons.Rounded.SkipPrevious, stringResource(R.string.previous), onPrevious)
+            } else {
+                MiniBarButton(Icons.Rounded.Replay10, stringResource(R.string.ui_skip_back_10_seconds), onSkipBack)
+            }
+            IconButton(onClick = onPlayPause, modifier = Modifier.size(44.dp)) {
                 if (playerState.isBuffering) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(if (isWideWindow) 30.dp else 24.dp),
-                        strokeWidth = 2.dp,
-                        color = PlayerScrimContent,
-                    )
+                    CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp, color = PlayerScrimContent)
                 } else {
                     Icon(
                         imageVector =
@@ -196,116 +118,75 @@ internal fun MiniPlayerControls(
                                 else -> stringResource(R.string.play)
                             },
                         tint = PlayerScrimContent,
-                        modifier = Modifier.size(if (isWideWindow) 42.dp else 34.dp),
+                        modifier = Modifier.size(30.dp),
                     )
                 }
             }
-        }
-
-        IconButton(
-            onClick = {
-                EnhancedPlayerManager.getInstance().stop()
-                GlobalPlayerState.hideMiniPlayer()
-                onClose()
-            },
-            modifier =
-                Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(4.dp)
-                    .size(topTouchSize),
-        ) {
-            MiniPlayerButtonBackground(
-                backgroundSize = topBgSize,
-                backgroundColor = PlayerScrimMiniTopButton,
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Close,
-                    contentDescription = stringResource(R.string.close),
-                    tint = PlayerScrimContent,
-                    modifier = Modifier.size(if (isWideWindow) 34.dp else 30.dp),
-                )
-            }
-        }
-
-        if (showSkipControls || showNextPrevControls) {
-            Row(
-                modifier =
-                    Modifier
-                        .align(Alignment.BottomCenter)
-                        .fillMaxWidth()
-                        .padding(bottom = 4.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (showNextPrevControls) {
-                    MiniPlayerIconButton(
-                        imageVector = Icons.Rounded.SkipPrevious,
-                        contentDescription = stringResource(R.string.previous),
-                        touchSize = finalTouchSize,
-                        backgroundSize = finalBgSize,
-                        iconSize = finalIconSize,
-                        onClick = onPrevious,
-                    )
-                }
-
-                if (showSkipControls) {
-                    MiniPlayerIconButton(
-                        imageVector = Icons.Rounded.Replay10,
-                        contentDescription = stringResource(R.string.ui_skip_back_10_seconds),
-                        touchSize = finalTouchSize,
-                        backgroundSize = finalBgSize,
-                        iconSize = finalIconSize,
-                        onClick = onSkipBack,
-                    )
-                }
-
-                if (showSkipControls) {
-                    MiniPlayerIconButton(
-                        imageVector = Icons.Rounded.Forward10,
-                        contentDescription = stringResource(R.string.ui_skip_forward_10_seconds),
-                        touchSize = finalTouchSize,
-                        backgroundSize = finalBgSize,
-                        iconSize = finalIconSize,
-                        onClick = onSkipForward,
-                    )
-                }
-
-                if (showNextPrevControls) {
-                    MiniPlayerIconButton(
-                        imageVector = Icons.Rounded.SkipNext,
-                        contentDescription = stringResource(R.string.next),
-                        touchSize = finalTouchSize,
-                        backgroundSize = finalBgSize,
-                        iconSize = finalIconSize,
-                        onClick = onNext,
-                    )
-                }
+            if (showNextPrevControls && !showSkipControls) {
+                MiniBarButton(Icons.Rounded.SkipNext, stringResource(R.string.next), onNext)
+            } else {
+                MiniBarButton(Icons.Rounded.Forward10, stringResource(R.string.ui_skip_forward_10_seconds), onSkipForward)
             }
         }
     }
 }
 
 @Composable
-private fun MiniPlayerIconButton(
+private fun MiniBarButton(
     imageVector: ImageVector,
     contentDescription: String,
-    touchSize: Dp,
-    backgroundSize: Dp,
-    iconSize: Dp,
     onClick: () -> Unit,
 ) {
-    IconButton(
-        onClick = onClick,
-        modifier = Modifier.size(touchSize),
+    IconButton(onClick = onClick, modifier = Modifier.size(44.dp)) {
+        Icon(imageVector, contentDescription = contentDescription, tint = PlayerScrimContent, modifier = Modifier.size(24.dp))
+    }
+}
+
+/** The dark bar under the floating video that holds its controls. */
+internal val MiniControlBarHeight = 48.dp
+
+/**
+ * The floating player's chrome, beside the video rather than inside its scaled box: the dark control
+ * bar docked under the video, the progress line where they meet, and [controls] over both. It follows
+ * the mini window and shows once the player has settled into it.
+ */
+@Composable
+internal fun MiniPlayerChrome(
+    state: PlayerDraggableState,
+    miniWidth: Float,
+    miniHeight: Float,
+    restingY: () -> Float,
+    progress: () -> Float,
+    controls: @Composable (() -> Float) -> Unit,
+) {
+    val settled by remember(state) {
+        derivedStateOf { state.expandFraction.value > 0.97f && state.openOrigin == null }
+    }
+    if (!settled) return
+    val density = LocalDensity.current
+    val videoHeight = with(density) { miniHeight.toDp() }
+    val corner = MINI_PLAYER_CORNER_RADIUS_DP.dp
+    Box(
+        Modifier
+            .graphicsLayer {
+                translationX = state.offsetX.value
+                translationY = restingY()
+            }.size(with(density) { miniWidth.toDp() }, videoHeight + MiniControlBarHeight),
     ) {
-        MiniPlayerButtonBackground(backgroundSize = backgroundSize) {
-            Icon(
-                imageVector = imageVector,
-                contentDescription = contentDescription,
-                tint = PlayerScrimContent,
-                modifier = Modifier.size(iconSize),
-            )
-        }
+        Box(
+            Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .height(MiniControlBarHeight)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(bottomStart = corner, bottomEnd = corner)),
+        )
+        LinearProgressIndicator(
+            progress = progress,
+            modifier = Modifier.padding(top = videoHeight - 2.dp).fillMaxWidth().height(2.dp),
+            color = MaterialTheme.colorScheme.primary,
+            trackColor = Color.White.copy(alpha = 0.2f),
+        )
+        controls { state.expandFraction.value }
     }
 }
 

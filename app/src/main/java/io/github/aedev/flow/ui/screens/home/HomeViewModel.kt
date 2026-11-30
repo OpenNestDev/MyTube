@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui.screens.home
 
+import io.github.aedev.flow.data.account.YouTubeAccount
 import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -197,7 +198,10 @@ class HomeViewModel
                     if (!enabled && !chipFeeds.state.value.isAll) chipFeeds.select(HomeChip.All.key)
                 }
             }
-            if (HomeFeedCache.isFresh()) {
+            // MyTube: signed in, Home is the account's YouTube feed, never a cached on-device one.
+            if (YouTubeAccount.signedIn.value) {
+                loadFlowFeed(forceRefresh = true)
+            } else if (HomeFeedCache.isFresh()) {
                 _uiState.update {
                     it.copy(
                         videos = HomeFeedCache.videos,
@@ -235,8 +239,10 @@ class HomeViewModel
                     session.watchedVideoIds.value = result.watchedVideoIds
                     session.watchedShortIds.value = result.watchedShortIds
                     _uiState.update { state ->
-                        val videos = state.videos.filterWatched(result.watchedVideoIds)
-                        val shorts = state.shorts.filterWatched(result.watchedShortIds)
+                        // The account's feed is shown as YouTube sends it, rewatches included.
+                        val accountFeed = YouTubeAccount.signedIn.value
+                        val videos = if (accountFeed) state.videos else state.videos.filterWatched(result.watchedVideoIds)
+                        val shorts = if (accountFeed) state.shorts else state.shorts.filterWatched(result.watchedShortIds)
                         if (videos != state.videos || shorts != state.shorts) {
                             HomeFeedCache.update(videos, shorts)
                         }
@@ -289,6 +295,14 @@ class HomeViewModel
                             }
                         }
                     }
+                }
+            }
+
+            // Signing in or out swaps Home between the account's feed and the on-device one.
+            viewModelScope.launch {
+                YouTubeAccount.signedIn.drop(1).collect {
+                    HomeFeedCache.clear()
+                    reloadFeed()
                 }
             }
 

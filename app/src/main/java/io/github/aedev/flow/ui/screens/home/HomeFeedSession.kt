@@ -38,6 +38,10 @@ internal class HomeFeedSession(
     @Volatile
     var feedGeneration = 0
 
+    /** Signed in, Home is the account's youtube.com feed; this is its next page, null at the end. */
+    @Volatile
+    var accountContinuation: String? = null
+
     // Set while Diagnostics records Home snapshots: collects why each ranked card was admitted.
     var snapshotTrace: RankTrace? = null
 

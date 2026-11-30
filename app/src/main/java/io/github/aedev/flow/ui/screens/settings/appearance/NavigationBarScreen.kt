@@ -67,6 +67,7 @@ internal fun NavigationBarScreen(
         listOf(
             FlowToggleOption(NavBarStyle.STANDARD, stringResource(R.string.settings_nav_style_standard)),
             FlowToggleOption(NavBarStyle.FLOATING, stringResource(R.string.settings_nav_style_floating)),
+            FlowToggleOption(NavBarStyle.DOCK, stringResource(R.string.settings_nav_style_dock)),
         )
     val labelOptions =
         listOf(

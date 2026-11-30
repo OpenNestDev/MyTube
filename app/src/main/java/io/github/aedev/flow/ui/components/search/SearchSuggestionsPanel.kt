@@ -61,7 +61,8 @@ fun SearchSuggestionsPanel(
     deepFlow: DeepFlowState = DeepFlowState(),
     onDeepFlowChange: (Boolean) -> Unit = {},
 ) {
-    var showAllHistory by rememberSaveable { mutableStateOf(false) }
+    // As YouTube: every past search is listed, no "Show all".
+    var showAllHistory by rememberSaveable { mutableStateOf(true) }
     val shownHistory = history.shownHistory(showAllHistory)
     val remoteRows = remember(suggestions, shownHistory) { suggestions.withoutShownHistory(shownHistory) { it.text } }
     // As YouTube does under Data Saver: a channel suggestion keeps its text and drops its picture.
@@ -93,6 +94,7 @@ fun SearchSuggestionsPanel(
             onSelect = onHistorySelect,
             onDeleteHistoryItem = onDeleteHistoryItem,
             onClearHistory = onClearHistory,
+            onFill = onFill,
         )
 
         items(remoteRows, key = { "suggestion:${it.text}" }) { suggestion ->
@@ -123,61 +125,36 @@ fun LazyListScope.searchHistoryItems(
     onSelect: (SearchHistoryItem) -> Unit,
     onDeleteHistoryItem: (SearchHistoryItem) -> Unit,
     onClearHistory: () -> Unit,
+    onFill: (String) -> Unit = {},
 ) {
     if (history.isEmpty()) return
     val shown = history.shownHistory(showAll)
-    item(key = "history:header") { SearchHistoryHeader(onClearHistory) }
     items(shown, key = { "history:${it.id}" }) { item ->
+        // As YouTube: a long press asks before the search leaves the history.
+        var removing by rememberSaveable(item.id) { mutableStateOf(false) }
+        if (removing) {
+            FlowConfirmDialog(
+                title = item.query,
+                text = stringResource(R.string.remove_from_search_history_question),
+                confirmLabel = stringResource(R.string.remove),
+                onConfirm = {
+                    removing = false
+                    onDeleteHistoryItem(item)
+                },
+                onDismiss = { removing = false },
+            )
+        }
         FlowSuggestionRow(
             text = item.query,
             leadingIcon = if (item.type == SearchType.VOICE) Icons.Rounded.Mic else Icons.Rounded.History,
             onClick = { onSelect(item) },
             query = query,
             supportingText = item.filters?.let { searchFilterSummary(it) },
-            trailingIcon = Icons.Rounded.Close,
-            trailingContentDescription = stringResource(R.string.remove),
-            onTrailingClick = { onDeleteHistoryItem(item) },
-        )
-    }
-    if (shown.size < history.size) {
-        item(key = "history:show-all") {
-            TextButton(
-                onClick = onShowAll,
-                modifier = Modifier.padding(start = ShowAllStartPadding),
-            ) {
-                Text(stringResource(R.string.recent_searches_show_all))
-            }
-        }
-    }
-}
-
-@Composable
-private fun SearchHistoryHeader(onClearHistory: () -> Unit) {
-    var confirming by rememberSaveable { mutableStateOf(false) }
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(start = HeaderStartPadding, end = HeaderEndPadding),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = stringResource(R.string.recent_searches),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        TextButton(onClick = { confirming = true }) {
-            Text(stringResource(R.string.clear_search_history))
-        }
-    }
-    if (confirming) {
-        FlowConfirmDialog(
-            title = stringResource(R.string.clear_history_dialog_title),
-            text = stringResource(R.string.clear_history_dialog_text),
-            confirmLabel = stringResource(R.string.clear),
-            onConfirm = {
-                confirming = false
-                onClearHistory()
-            },
-            onDismiss = { confirming = false },
+            trailingIcon = Icons.Rounded.NorthWest,
+            trailingContentDescription = stringResource(R.string.resize_fill),
+            onTrailingClick = { onFill(item.query) },
+            trailingImageUrl = rememberSearchThumbnail(item.query),
+            onLongClick = { removing = true },
         )
     }
 }
@@ -187,5 +164,3 @@ private val DeepFlowVerticalPadding = 4.dp
 private val HeaderStartPadding = 16.dp
 private val HeaderEndPadding = 4.dp
 
-// Puts the button label on the header title's 16 dp start line.
-private val ShowAllStartPadding = 4.dp

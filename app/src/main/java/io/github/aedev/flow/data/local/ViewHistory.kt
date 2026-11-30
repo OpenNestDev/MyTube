@@ -1,5 +1,6 @@
 package io.github.aedev.flow.data.local
 
+import io.github.aedev.flow.data.account.AccountSync
 import android.content.Context
 import android.util.Log
 import androidx.datastore.core.DataStore
@@ -218,6 +219,7 @@ class ViewHistory private constructor(
         isShort: Boolean = false,
     ) {
         if (PlayerPreferences(context).isWatchHistorySavingBlocked()) return
+        if (!LocalMediaIds.isLocal(videoId)) AccountSync.recordWatch(videoId)
 
         val thumbnail = ThumbnailUrlResolver.normalizeVideoThumbnail(videoId, thumbnailUrl)
         val existingPosition = dao.getPosition(videoId) ?: 0L // preserve saved progress

@@ -1,5 +1,6 @@
 package io.github.aedev.flow
 
+import io.github.aedev.flow.data.account.AccountSync
 import android.app.Application
 import android.content.Context
 import android.util.Log
@@ -19,6 +20,7 @@ import io.github.aedev.flow.data.profile.PendingSlice
 import io.github.aedev.flow.data.profile.PostSwitchWork
 import io.github.aedev.flow.data.profile.ProfileFiles
 import io.github.aedev.flow.data.profile.ProfileSlices
+import io.github.aedev.flow.data.account.YouTubeAccount
 import io.github.aedev.flow.data.profile.ProfileWebView
 import io.github.aedev.flow.data.profile.ProfileWorkReconciler
 import io.github.aedev.flow.data.recommendation.FlowNeuroEngine
@@ -235,7 +237,12 @@ class FlowApplication :
 
         YouTube.onVisitorDataChanged = visitorIdentityStore::save
         WebPoTokenSession.bindIdentityStore(visitorIdentityStore)
+        // Restored before any screen exists: Home decides between the account's feed and the
+        // on-device one as it first loads, so a background restore lost that race. A tiny file.
+        YouTubeAccount.restore(this)
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            AccountSync.autoSync(this@FlowApplication)
+            AccountSync.refreshRecentHistory(this@FlowApplication)
             try {
                 visitorIdentityStore.restore()?.let { restored ->
                     YouTube.visitorData = restored

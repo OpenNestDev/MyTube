@@ -292,6 +292,7 @@ fun ShortsScreen(
                 dismissOnOutsideTap = true,
                 onDismiss = { showCommentsSheet = false },
                 isDisabled = commentsDisabled,
+                postVideoId = uiState.shorts.getOrNull(uiState.currentIndex)?.id,
             )
         }
 

@@ -123,7 +123,7 @@ private fun SegmentRow(
         verticalAlignment = Alignment.CenterVertically,
         onClick = { menuOpen = true },
         shapes = ListItemDefaults.shapes(shape = shape),
-        colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         leadingContent = {
             IconButton(onClick = onPickColour, modifier = Modifier.skipDpadFocus()) {
                 SegmentSwatch(colour)

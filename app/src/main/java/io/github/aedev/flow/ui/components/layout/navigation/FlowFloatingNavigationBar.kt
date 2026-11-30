@@ -1,5 +1,9 @@
 package io.github.aedev.flow.ui.components.layout.navigation
 
+import io.github.aedev.flow.ui.components.shared.glassBlur
+import io.github.aedev.flow.ui.components.shared.LocalGlassBlur
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -156,9 +160,18 @@ internal fun FlowFloatingNavigationBar(
                 .padding(bottom = FloatingToolbarDefaults.ScreenOffset),
         contentAlignment = Alignment.BottomStart,
     ) {
+        val glass = LocalGlassBlur.current.enabled
+        val toolbarColors = FloatingToolbarDefaults.standardFloatingToolbarColors()
         HorizontalFloatingToolbar(
             expanded = true,
-            colors = FloatingToolbarDefaults.standardFloatingToolbarColors(),
+            colors =
+                if (glass) {
+                    FloatingToolbarDefaults.standardFloatingToolbarColors(toolbarContainerColor = Color.Transparent)
+                } else {
+                    toolbarColors
+                },
+            // A shadow under see-through glass shows through it as a smudge.
+            expandedShadowElevation = if (glass) 0.dp else FloatingToolbarDefaults.ContainerExpandedElevation,
             // Items bring their own height; the toolbar's vertical padding would make the bar taller than 64 dp.
             contentPadding = PaddingValues(horizontal = sidePadding),
             modifier =
@@ -174,7 +187,7 @@ internal fun FlowFloatingNavigationBar(
                         scaleX = scrubScale
                         scaleY = scrubScale
                         transformOrigin = TransformOrigin(0.5f, 1f)
-                    },
+                    }.then(if (glass) Modifier.glassBlur(toolbarColors.toolbarContainerColor, CircleShape) else Modifier),
         ) {
             FloatingNavRow(
                 slots = slots,

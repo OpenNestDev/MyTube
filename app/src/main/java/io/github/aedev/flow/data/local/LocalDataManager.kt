@@ -82,6 +82,8 @@ class LocalDataManager
             private val LOADING_ANIMATION = stringPreferencesKey("loading_animation")
             private val MARQUEE_ENABLED = booleanPreferencesKey("marquee_enabled")
             private val CLASSIC_LOADING_INDICATOR = booleanPreferencesKey("classic_loading_indicator")
+            private val GLASS_BLUR = booleanPreferencesKey("mytube_glass_blur")
+            private val GLASS_BLUR_STRENGTH = androidx.datastore.preferences.core.floatPreferencesKey("mytube_glass_blur_strength")
 
             val AUTO_BACKUP_LAST_RUN =
                 androidx.datastore.preferences.core
@@ -208,6 +210,20 @@ class LocalDataManager
 
         suspend fun setClassicLoadingIndicator(enabled: Boolean) {
             context.dataStore.edit { prefs -> prefs[CLASSIC_LOADING_INDICATOR] = enabled }
+        }
+
+        /** MyTube: frosted navigation bars and mini player. On by default. */
+        val glassBlur: Flow<Boolean> = context.dataStore.data.map { prefs -> prefs[GLASS_BLUR] ?: true }
+
+        suspend fun setGlassBlur(enabled: Boolean) {
+            context.dataStore.edit { prefs -> prefs[GLASS_BLUR] = enabled }
+        }
+
+        val glassBlurStrength: Flow<Float> =
+            context.dataStore.data.map { prefs -> prefs[GLASS_BLUR_STRENGTH] ?: io.github.aedev.flow.ui.components.shared.GlassBlur.DEFAULT_STRENGTH }
+
+        suspend fun setGlassBlurStrength(strength: Float) {
+            context.dataStore.edit { prefs -> prefs[GLASS_BLUR_STRENGTH] = strength.coerceIn(0f, 1f) }
         }
 
         val themeVariant: Flow<ThemeVariant> =

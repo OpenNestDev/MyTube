@@ -103,7 +103,7 @@ object SubscriptionNotifications {
                 )
             val builder =
                 NotificationCompat
-                    .Builder(context, CHANNEL_SUBSCRIPTIONS)
+                    .Builder(context, CHANNEL_SUBSCRIPTIONS).setColor(io.github.aedev.flow.ui.theme.ThemeAccent.argb(context))
                     .setSmallIcon(R.drawable.ic_notification_logo)
                     .setContentTitle(v.channelName)
                     .setContentText(text(v))
@@ -155,7 +155,7 @@ object SubscriptionNotifications {
 
         val summaryNotification =
             NotificationCompat
-                .Builder(context, CHANNEL_SUBSCRIPTIONS)
+                .Builder(context, CHANNEL_SUBSCRIPTIONS).setColor(io.github.aedev.flow.ui.theme.ThemeAccent.argb(context))
                 .setSmallIcon(R.drawable.ic_notification_logo)
                 .setContentTitle(context.getString(R.string.notification_new_videos))
                 .setContentText(

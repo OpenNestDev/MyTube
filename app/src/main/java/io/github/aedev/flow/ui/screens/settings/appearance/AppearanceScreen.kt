@@ -1,5 +1,7 @@
 package io.github.aedev.flow.ui.screens.settings.appearance
 
+import kotlin.math.roundToInt
+import androidx.compose.material.icons.outlined.BlurOn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ViewList
 import androidx.compose.material.icons.outlined.Animation
@@ -39,6 +41,7 @@ import io.github.aedev.flow.ui.components.settings.SettingsPage
 import io.github.aedev.flow.ui.components.settings.SettingsTarget
 import io.github.aedev.flow.ui.components.settings.choice
 import io.github.aedev.flow.ui.components.settings.nav
+import io.github.aedev.flow.ui.components.settings.slider
 import io.github.aedev.flow.ui.components.settings.switch
 import io.github.aedev.flow.ui.components.settings.toggleGroup
 import io.github.aedev.flow.ui.components.shared.FlowChoice
@@ -63,6 +66,8 @@ internal fun AppearanceScreen(
 ) {
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val haptics by viewModel.haptics.collectAsStateWithLifecycle()
+    val glassBlurOn by viewModel.glassBlur.collectAsStateWithLifecycle()
+    val glassBlurStrength by viewModel.glassBlurStrength.collectAsStateWithLifecycle()
     val themeVariant by viewModel.themeVariant.collectAsStateWithLifecycle()
     val customThemeName by viewModel.customThemeName.collectAsStateWithLifecycle()
     val interfaceMode by viewModel.interfaceMode.collectAsStateWithLifecycle()
@@ -184,6 +189,15 @@ internal fun AppearanceScreen(
                 viewModel.classicLoadingIndicator,
                 viewModel::setClassicLoadingIndicator,
                 icon = Icons.Outlined.Autorenew,
+            )
+            switch(AppearanceIndex.glassBlur, viewModel.glassBlur, viewModel::setGlassBlur, icon = Icons.Outlined.BlurOn)
+            slider(
+                AppearanceIndex.glassBlurStrength,
+                value = glassBlurStrength,
+                onValueCommitted = viewModel::setGlassBlurStrength,
+                valueRange = 0f..1f,
+                valueLabel = { "${(it * 100).roundToInt()}%" },
+                enabled = glassBlurOn,
             )
             switch(AppearanceIndex.haptics, haptics, viewModel::setHaptics, icon = Icons.Outlined.Vibration)
             switch(
@@ -320,4 +334,5 @@ private fun fontLabel(font: AppFontSelection): String =
         AppFont.CONDENSED -> stringResource(R.string.font_condensed)
         AppFont.SERIF -> stringResource(R.string.font_serif)
         AppFont.CUSTOM -> font.customName?.takeIf { it.isNotBlank() } ?: stringResource(R.string.font_custom)
+        else -> font.font.googleName ?: font.font.name.lowercase().replaceFirstChar(Char::titlecase)
     }

@@ -123,7 +123,7 @@ internal fun needsRomanization(text: String): Boolean =
 internal data class LyricsDisplayOptions(
     val showTranslation: Boolean = true,
     val showRomanization: Boolean = true,
-    val autoRomanize: Boolean = false,
+    val autoRomanize: Boolean = true,
     val romanizationOnly: Boolean = false,
     val keepScreenOn: Boolean = false,
     val blurOtherLines: Boolean = true,

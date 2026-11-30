@@ -72,7 +72,8 @@ const val MAX_DOWNLOAD_THREADS = 8
 const val DEFAULT_BACKGROUND_PLAY_ENABLED = true
 
 /** On until turned off: a swipe from recents has kept playback going since #1321. */
-const val DEFAULT_KEEP_PLAYING_AFTER_SWIPE = true
+// MyTube: clearing the app from Recents stops playback; Settings can still keep it playing.
+const val DEFAULT_KEEP_PLAYING_AFTER_SWIPE = false
 
 val DEFAULT_NAV_TAB_ORDER = listOf(0, 1, 2, 3, 4, 5, 6, 7, 8)
 
@@ -1126,9 +1127,9 @@ class PlayerPreferences(
                 runCatching {
                     MusicPlayerBackgroundStyle.valueOf(
                         preferences[Keys.MUSIC_PLAYER_BACKGROUND_STYLE]
-                            ?: MusicPlayerBackgroundStyle.BLUR_GRADIENT.name,
+                            ?: MusicPlayerBackgroundStyle.IMMERSIVE.name,
                     )
-                }.getOrDefault(MusicPlayerBackgroundStyle.BLUR_GRADIENT)
+                }.getOrDefault(MusicPlayerBackgroundStyle.IMMERSIVE)
             }
 
     suspend fun setMusicPlayerBackgroundStyle(style: MusicPlayerBackgroundStyle) {
@@ -1795,7 +1796,7 @@ class PlayerPreferences(
             .map { preferences ->
                 preferences[Keys.BOTTOM_NAV_STYLE]
                     ?.let { stored -> runCatching { NavBarStyle.valueOf(stored) }.getOrNull() }
-                    ?: NavBarStyle.STANDARD
+                    ?: NavBarStyle.DOCK
             }.distinctUntilChanged()
 
     suspend fun setBottomNavStyle(style: NavBarStyle) {
@@ -4159,7 +4160,7 @@ class PlayerPreferences(
     val autoPipEnabled: Flow<Boolean> =
         context.playerPreferencesDataStore.data
             .map { preferences ->
-                preferences[Keys.AUTO_PIP_ENABLED] ?: true
+                preferences[Keys.AUTO_PIP_ENABLED] ?: false // MyTube: off by default
             }
 
     suspend fun setAutoPipEnabled(enabled: Boolean) {
@@ -5382,7 +5383,7 @@ class PlayerPreferences(
 
     /** Whether lyrics in other scripts get a Latin-script line made on the device when the source has none. */
     val lyricsAutoRomanize: Flow<Boolean> =
-        context.playerPreferencesDataStore.data.map { it[Keys.LYRICS_AUTO_ROMANIZE] ?: false }
+        context.playerPreferencesDataStore.data.map { it[Keys.LYRICS_AUTO_ROMANIZE] ?: true }
 
     suspend fun setLyricsAutoRomanize(enabled: Boolean) {
         context.playerPreferencesDataStore.edit { it[Keys.LYRICS_AUTO_ROMANIZE] = enabled }
@@ -6369,10 +6370,13 @@ enum class NavBarLabels {
 enum class NavBarStyle {
     STANDARD,
     FLOATING,
+
+    /** MyTube's floating glass dock that shrinks to its icons while a page scrolls down. */
+    DOCK,
 }
 
 data class NavBarLook(
-    val style: NavBarStyle = NavBarStyle.STANDARD,
+    val style: NavBarStyle = NavBarStyle.DOCK,
     val labels: NavBarLabels = NavBarLabels.ALWAYS,
     val scrub: Boolean = true,
     val iconPop: Boolean = false,

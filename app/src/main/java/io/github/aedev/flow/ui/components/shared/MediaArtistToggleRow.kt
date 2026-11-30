@@ -37,7 +37,7 @@ fun MediaArtistToggleRow(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
         shapes = ListItemDefaults.shapes(shape = shape),
-        colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         leadingContent = {
             ArtworkThumbnail(
                 thumbnailUrl = thumbnailUrl.ifBlank { null },

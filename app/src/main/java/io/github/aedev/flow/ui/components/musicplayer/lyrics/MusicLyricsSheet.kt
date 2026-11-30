@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui.components.musicplayer.lyrics
 
+import androidx.compose.animation.core.FastOutLinearInEasing
 import android.content.ClipData
 import android.os.Build
 import android.widget.Toast
@@ -118,8 +119,9 @@ internal fun MusicLyricsSheet(
                 sheetShown.animateTo(
                     targetValue = 1f,
                     animationSpec =
+                        // No bounce: past 1 the sheet would lift off the bottom edge.
                         spring(
-                            dampingRatio = Spring.DampingRatioLowBouncy,
+                            dampingRatio = Spring.DampingRatioNoBouncy,
                             stiffness = Spring.StiffnessMediumLow,
                         ),
                 )
@@ -134,7 +136,7 @@ internal fun MusicLyricsSheet(
             showShareSheet = false
             sheetShown.animateTo(
                 targetValue = 0f,
-                animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
+                animationSpec = tween(durationMillis = 280, easing = FastOutLinearInEasing),
             )
             backProgress.snapTo(0f)
         }
@@ -214,8 +216,10 @@ internal fun MusicLyricsSheet(
                         alpha = 0f
                         translationY = size.height
                     } else {
-                        alpha = (shown * (1f - back * 0.25f)).coerceIn(0f, 1f)
-                        translationY = (1f - shown) * size.height / 5f + back * size.height * 0.06f
+                        // MyTube: one continuous slide the whole way, up to open and down to close. It
+                        // used to travel a fifth of the way while fading, then jump off-screen at the end.
+                        alpha = (1f - back * 0.25f).coerceIn(0f, 1f)
+                        translationY = (1f - shown) * size.height + back * size.height * 0.06f
                     }
                 }.background(backdropColor),
     ) {

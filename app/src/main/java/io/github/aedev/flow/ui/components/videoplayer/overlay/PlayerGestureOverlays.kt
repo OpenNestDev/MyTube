@@ -126,6 +126,7 @@ fun PlayerGestureOverlays(
                 deltaMs = { screenState.seekDragDeltaMs },
                 cancelArmed = screenState.isSeekCancelArmed,
                 storyboard = storyboard,
+                durationMs = { screenState.duration },
                 modifier = Modifier.align(Alignment.Center),
             )
 

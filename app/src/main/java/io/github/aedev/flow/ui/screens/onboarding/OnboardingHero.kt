@@ -2,6 +2,7 @@
 
 package io.github.aedev.flow.ui.screens.onboarding
 
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
@@ -49,6 +50,7 @@ private const val BACKDROP_TURN_FAR = -30f
 private fun heroShape(step: OnboardingStep): RoundedPolygon =
     when (step) {
         OnboardingStep.WELCOME -> MaterialShapes.SoftBurst
+        OnboardingStep.LOOK -> MaterialShapes.Gem
         OnboardingStep.INTERESTS -> MaterialShapes.Clover4Leaf
         OnboardingStep.CHANNELS -> MaterialShapes.Cookie9Sided
         OnboardingStep.ARTISTS -> MaterialShapes.Cookie6Sided
@@ -60,6 +62,7 @@ private fun heroShape(step: OnboardingStep): RoundedPolygon =
 private fun backdropShapes(step: OnboardingStep): Pair<RoundedPolygon, RoundedPolygon> =
     when (step) {
         OnboardingStep.WELCOME -> MaterialShapes.Flower to MaterialShapes.Cookie6Sided
+        OnboardingStep.LOOK -> MaterialShapes.Gem to MaterialShapes.Cookie7Sided
         OnboardingStep.INTERESTS -> MaterialShapes.Clover8Leaf to MaterialShapes.Cookie4Sided
         OnboardingStep.CHANNELS -> MaterialShapes.Cookie9Sided to MaterialShapes.Sunny
         OnboardingStep.ARTISTS -> MaterialShapes.Cookie6Sided to MaterialShapes.Burst
@@ -133,6 +136,7 @@ private fun HeroMark(step: OnboardingStep) {
     val icon =
         when (step) {
             OnboardingStep.WELCOME -> null
+            OnboardingStep.LOOK -> Icons.Outlined.Palette
             OnboardingStep.INTERESTS -> Icons.Outlined.Interests
             OnboardingStep.CHANNELS -> Icons.Outlined.Subscriptions
             OnboardingStep.ARTISTS -> Icons.Outlined.LibraryMusic

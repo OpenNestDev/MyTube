@@ -19,7 +19,7 @@ object FlowPalettes {
                     id = "default",
                     light =
                         PaletteSeed(
-                            primary = Color(0xFFFF0000),
+                            primary = Color(0xFFD93D42),
                             onPrimary = Color(0xFFFFFFFF),
                             secondary = Color(0xFF606060),
                             background = Color(0xFFFFFFFF),
@@ -31,7 +31,7 @@ object FlowPalettes {
                         ),
                     dark =
                         PaletteSeed(
-                            primary = Color(0xFFFF0000),
+                            primary = Color(0xFFE5484D),
                             onPrimary = Color(0xFFFFFFFF),
                             secondary = Color(0xFFAAAAAA),
                             background = Color(0xFF0F0F0F),

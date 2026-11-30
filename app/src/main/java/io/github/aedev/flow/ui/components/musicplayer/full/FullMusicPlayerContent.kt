@@ -1,5 +1,28 @@
 package io.github.aedev.flow.ui.components.musicplayer.full
 
+import com.opentune.ui.player.icon
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Column
+import io.github.aedev.flow.ui.components.layout.navigation.LocalMediaNavigator
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material.icons.rounded.Shuffle
+import androidx.compose.material.icons.rounded.RepeatOne
+import androidx.compose.material.icons.rounded.Repeat
+import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.automirrored.rounded.FormatListBulleted
+import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
+import io.github.aedev.flow.player.RepeatMode
+import kotlinx.coroutines.launch
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
@@ -260,71 +283,136 @@ internal fun FullMusicPlayerContent(
                     )
                 },
                 header = { modifier ->
-                    NowPlayingHeader(
-                        title = displayTitle,
-                        artist = displayArtist,
-                        track = previewTrack ?: uiState.currentTrack,
-                        uiState = uiState,
-                        animateTrackText = isPlayerSheetExpanded && uiState.isPlaybackActive && !showLyricsSheet && !queueCoversArtwork,
-                        controlScheme = controlScheme,
-                        viewModel = viewModel,
-                        sheets = sheets,
-                        artistScope = artistScope,
-                        modifier = modifier,
-                    )
+                    // MyTube: OpenTune's title row: the title, its artists, a heart and "…".
+                    val navigator = LocalMediaNavigator.current
+                    val headerTrack = previewTrack ?: uiState.currentTrack
+                    // The line being sung, under the title; lyrics load as the player opens.
+                    LaunchedEffect(uiState.currentTrack?.videoId, isPlayerSheetExpanded) {
+                        if (isPlayerSheetExpanded) uiState.currentTrack?.let { viewModel.ensureLyricsLoaded(it) }
+                    }
+                    val previewLyrics =
+                        remember(uiState.syncedLyrics, uiState.isLyricsLoading, uiState.lyricsAutoRomanize) {
+                            openTuneLyrics(uiState.syncedLyrics, uiState.isLyricsLoading, uiState.lyricsAutoRomanize)
+                        }
+                    OpenTuneInk(controlScheme) {
+                      Column(modifier) {
+                        com.opentune.ui.player.TitleRow(
+                            title = displayTitle,
+                            artist = displayArtist,
+                            liked = uiState.isLiked,
+                            onLike = { viewModel.toggleLike() },
+                            onMore = { sheets.moreOptions = true },
+                            onArtist = { name ->
+                                if (headerTrack != null) {
+                                    artistScope.launch {
+                                        val artists = viewModel.resolveArtists(headerTrack)
+                                        val named = artists.firstOrNull { it.name.equals(name, ignoreCase = true) }
+                                        when {
+                                            named != null -> navigator.openArtist(named.id.orEmpty())
+                                            artists.size == 1 -> navigator.openArtist(artists.first().id.orEmpty())
+                                            artists.size > 1 -> sheets.artists = artists
+                                        }
+                                    }
+                                }
+                            },
+                        )
+                        if (previewLyrics !is com.opentune.ui.LyricsState.NotFound) {
+                            com.opentune.ui.player.LyricPreview(
+                                previewLyrics,
+                                position = { positionState.value + uiState.lyricsSyncOffsetMs },
+                                onOpen = { if (inPlaceAvailable) showLyricsInPlace() else openLyricsSheet() },
+                                modifier = Modifier.padding(top = 4.dp),
+                                plain = true,
+                            )
+                        }
+                      }
+                    }
                 },
                 progress = { modifier ->
-                    MaterialTheme(colorScheme = controlScheme) {
-                        PlayerProgressSlider(
-                            positionProvider = { positionState.value },
-                            duration = uiState.duration,
-                            onSeekTo = { viewModel.seekTo(it) },
-                            // The tree stays composed while collapsed (warm for a jank-free expand) and under the
-                            // lyrics sheet and the queue, so the squiggly/wavy per-frame wave animations must stop
-                            // when nobody can see them; they otherwise burn a frame budget for the whole session.
-                            isPlaying = uiState.isPlaying && isPlayerSheetExpanded && !showLyricsSheet && !queueCoversArtwork,
+                    // MyTube: OpenTune's seek bar.
+                    OpenTuneInk(controlScheme) {
+                        com.opentune.ui.player.SeekBar(
+                            position = { positionState.value },
+                            buffered = { positionState.value },
+                            durationMs = uiState.duration,
+                            onSeek = { viewModel.seekTo(it) },
                             modifier = modifier,
+                            playing = uiState.isPlaying && isPlayerSheetExpanded && !showLyricsSheet && !queueCoversArtwork,
                         )
                     }
                 },
                 controls = { modifier ->
-                    MaterialTheme(colorScheme = controlScheme) {
-                        MediaPlaybackControls(
+                    // MyTube: OpenTune's transport: large bare glyphs with a bloom behind each press.
+                    OpenTuneInk(controlScheme) {
+                      Column(modifier) {
+                        com.opentune.ui.player.PlayerControls(
                             isPlaying = uiState.isPlaying,
                             isBuffering = uiState.isBuffering && isPlayerSheetExpanded,
-                            onPreviousClick = { viewModel.skipToPrevious() },
-                            onPlayPauseToggle = { viewModel.togglePlayPause() },
-                            onNextClick = { viewModel.skipToNext() },
-                            modifier = modifier,
-                            onPreviewDirectionChange = { previewDirection = it },
-                            split = splitTransport,
+                            hasNext = nextTrack != null,
+                            onTogglePlay = { viewModel.togglePlayPause() },
+                            onNext = { viewModel.skipToNext() },
+                            onPrevious = { viewModel.skipToPrevious() },
+                            animate = isPlayerSheetExpanded,
+                            progress = { if (uiState.duration > 0) positionState.value / uiState.duration.toFloat() else 0f },
                         )
+                        com.opentune.ui.player.VolumeBar(Modifier.padding(vertical = 4.dp))
+                      }
                     }
                 },
                 actions = { modifier ->
-                    MaterialTheme(colorScheme = controlScheme) {
-                        // Wide windows show lyrics and the queue in the side pane, so the buttons pick its tab.
-                        PlayerActionRow(
-                            lyricsActive = if (isWide) sidePaneTab == PlayerSidePaneTab.LYRICS else showLyricsSheet || lyricsInPlaceShown,
-                            shuffleEnabled = uiState.shuffleEnabled,
-                            repeatMode = uiState.repeatMode,
-                            onLyricsClick = {
+                    // MyTube: OpenTune's bottom row: lyrics, a glass pill of sleep, shuffle and repeat, and the queue.
+                    val lyricsActive = if (isWide) sidePaneTab == PlayerSidePaneTab.LYRICS else showLyricsSheet || lyricsInPlaceShown
+                    val outputRoute = com.opentune.ui.player.rememberOutputRoute()
+                    val device = com.opentune.ui.player.rememberOutputDeviceName()
+                    val outputContext = LocalContext.current
+                    OpenTuneInk(controlScheme) {
+                      Column(modifier.fillMaxWidth()) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            com.opentune.ui.player.GlassToggle(com.opentune.ui.player.PlayerIcons.Lyrics, "Lyrics", lyricsActive, {
                                 when {
                                     isWide -> selectSidePaneTab(PlayerSidePaneTab.LYRICS)
                                     lyricsInPlaceShown -> lyricsInPlace = false
                                     inPlaceAvailable -> showLyricsInPlace()
                                     else -> openLyricsSheet()
                                 }
-                            },
-                            onShuffleClick = { viewModel.toggleShuffle() },
-                            onRepeatClick = { viewModel.toggleRepeat() },
-                            onQueueClick = { if (isWide) selectSidePaneTab(PlayerSidePaneTab.UP_NEXT) else queueState.open() },
-                            onMoreClick = { sheets.moreOptions = true },
-                            modifier = modifier,
-                            queueActive = isWide && sidePaneTab == PlayerSidePaneTab.UP_NEXT,
-                            sleepTimerActive = SleepTimerManager.isActive,
-                            onSleepTimerClick = if (sleepTimerButton) ({ sheets.sleepTimer = true }) else null,
+                            })
+                            com.opentune.ui.player.MorphPill(
+                                second = false,
+                                animate = false,
+                                firstFill = Color.White.copy(alpha = 0.14f),
+                                secondFill = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                modifier = Modifier.weight(1f),
+                                first = { enabled ->
+                                    Row(Modifier.height(52.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        com.opentune.ui.player.PillButton(
+                                            outputRoute.icon,
+                                            "Audio output",
+                                            false,
+                                            { showOutputSwitcher(outputContext) },
+                                            enabled = enabled,
+                                        )
+                                        PillDivider()
+                                        com.opentune.ui.player.PillButton(Icons.Rounded.Bedtime, "Sleep timer", SleepTimerManager.isActive, { sheets.sleepTimer = true }, enabled = enabled)
+                                    }
+                                },
+                                secondContent = { },
+                            )
+                            com.opentune.ui.player.GlassToggle(
+                                Icons.AutoMirrored.Rounded.FormatListBulleted,
+                                "Queue",
+                                isWide && sidePaneTab == PlayerSidePaneTab.UP_NEXT,
+                                { if (isWide) selectSidePaneTab(PlayerSidePaneTab.UP_NEXT) else queueState.open() },
+                            )
+                        }
+                        // Where the sound is going, under the pill, as OpenTune shows it.
+                        Text(
+                            device,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 6.dp),
                         )
+                      }
                     }
                 },
             )
@@ -453,3 +541,21 @@ private const val QUEUE_COVERS_ARTWORK = 0.95f
 /** Upright tablets keep the phone column, centred at this width. */
 private val PortraitLargeMaxWidth = 600.dp
 private val PortraitLargeQueueMaxWidth = 640.dp
+
+/** The hairline between two halves of OpenTune's player pill. */
+@Composable
+private fun PillDivider() {
+    Box(Modifier.width(1.dp).fillMaxHeight().background(Color.White.copy(alpha = 0.16f)))
+}
+
+/** The player's scheme, with its ink as the content colour: OpenTune's parts draw in it, and outside a Surface it was black. */
+@Composable
+private fun OpenTuneInk(
+    scheme: androidx.compose.material3.ColorScheme,
+    content: @Composable () -> Unit,
+) = MaterialTheme(colorScheme = scheme) {
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.material3.LocalContentColor provides scheme.onSurface,
+        content = content,
+    )
+}

@@ -144,7 +144,7 @@ internal fun SyncInfoItem(
     SegmentedListItem(
         verticalAlignment = Alignment.CenterVertically,
         shapes = ListItemDefaults.shapes(shape = shape),
-        colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         contentPadding = InfoItemPadding,
         leadingContent = { Icon(icon, contentDescription = null, modifier = Modifier.size(InfoItemIconSize)) },
         supportingContent = supporting?.let { { Text(it) } },

@@ -1,5 +1,8 @@
 package io.github.aedev.flow.ui.screens.settings.integrations
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Refresh
@@ -96,13 +99,13 @@ private fun DiscordAccountRow(
     SegmentedListItem(
         verticalAlignment = Alignment.CenterVertically,
         shapes = ListItemDefaults.shapes(shape = shape),
-        colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         leadingContent = { Icon(Icons.Outlined.AccountCircle, contentDescription = null) },
         supportingContent = { Text(discordStatusText(state)) },
         trailingContent = {
             when {
                 pending -> {
-                    FlowLoadingIndicator()
+                    FlowLoadingIndicator(Modifier.size(32.dp))
                 }
 
                 state.accountName != null -> {
