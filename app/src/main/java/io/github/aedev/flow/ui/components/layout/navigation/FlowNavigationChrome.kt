@@ -229,8 +229,6 @@ private fun BoxScope.NavigationBarSlot(
                     tabs = tabs,
                     selectedTab = selectedTab,
                     onTabSelected = onTabSelected,
-                    // Never shrunk over Shorts: swiping between videos is not scrolling a page.
-                    compact = scrollState?.isCollapsed == true && selectedTab != FlowTab.Shorts,
                     modifier = barModifier,
                 )
             }

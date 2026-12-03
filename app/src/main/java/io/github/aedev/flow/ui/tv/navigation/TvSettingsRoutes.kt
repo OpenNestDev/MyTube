@@ -15,7 +15,6 @@ import io.github.aedev.flow.ui.screens.recap.RecapScreen
 import io.github.aedev.flow.ui.screens.recap.story.RecapStoryScreen
 import io.github.aedev.flow.ui.screens.settings.SettingsHost
 import io.github.aedev.flow.ui.screens.settings.SettingsHostOptions
-import io.github.aedev.flow.ui.screens.settings.about.DonationsScreen
 import io.github.aedev.flow.ui.screens.sync.SyncScreen
 import io.github.aedev.flow.ui.tv.components.TvScreenFrame
 import io.github.aedev.flow.ui.tv.screens.TvRemoteGuideScreen
@@ -28,9 +27,6 @@ internal fun NavGraphBuilder.tvSettingsRoutes(navController: NavHostController) 
         arguments = listOf(navArgument(TvRoutes.SETTINGS_PAGE_ARG) { type = NavType.StringType }),
     ) { entry ->
         TvSettings(start = SettingsTarget.decode(entry.arguments?.getString(TvRoutes.SETTINGS_PAGE_ARG)), navController = navController)
-    }
-    composable(TvRoutes.DONATIONS) {
-        TvScreenFrame { DonationsScreen(onNavigateBack = { navController.popBackStack() }) }
     }
     composable(
         route = RecapRoutes.STATS,
@@ -95,7 +91,6 @@ private fun TvSettings(
         SettingsHost(
             start = start,
             onExit = { navController.popBackStack() },
-            onOpenDonations = { navController.navigate(TvRoutes.DONATIONS) },
             onOpenRecap = { navController.navigate(RecapRoutes.stats()) },
             options = options,
         )

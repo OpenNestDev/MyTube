@@ -332,7 +332,6 @@ fun NavGraphBuilder.flowAppGraph(
         SettingsHost(
             start = SettingsTarget.decode(backStackEntry.arguments?.getString("target")),
             onExit = { navController.popBackStack() },
-            onOpenDonations = { navController.navigate("donations") },
             onOpenRecap = { navController.navigate(RecapRoutes.stats()) },
         )
     }
@@ -377,12 +376,6 @@ fun NavGraphBuilder.flowAppGraph(
                 onClose = { navController.popBackStack() },
             )
         }
-    }
-
-    page("donations") {
-        io.github.aedev.flow.ui.screens.settings.about.DonationsScreen(
-            onNavigateBack = { navController.popBackStack() },
-        )
     }
 
     page(

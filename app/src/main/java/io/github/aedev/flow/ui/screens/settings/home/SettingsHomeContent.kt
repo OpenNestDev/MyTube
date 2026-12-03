@@ -32,7 +32,6 @@ internal data class SettingsHomeState(
 
 internal class SettingsHomeActions(
     val onOpen: (SettingsTarget) -> Unit,
-    val onOpenDonations: () -> Unit,
     val onDeepFlowChange: (Boolean) -> Unit,
     val onDurationClick: () -> Unit,
     val onSaveHistoryChange: (Boolean) -> Unit,
@@ -130,7 +129,6 @@ internal fun SettingsListScope.homeContent(
     group(key = "home.about", header = R.string.settings_header_about) {
         page(SettingsDestination.ABOUT)
         page(SettingsDestination.DIAGNOSTICS)
-        nav(HomeIndex.support, onClick = actions.onOpenDonations, icon = HomeRowIcons.Support)
     }
 }
 

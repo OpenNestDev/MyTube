@@ -42,7 +42,7 @@ internal fun swatchKey(theme: CustomTheme): String = theme.id
 
 @Immutable
 data class ThemeSettings(
-    val mode: ThemeMode = ThemeMode.SYSTEM,
+    val mode: ThemeMode = ThemeMode.DARK,
     val variant: ThemeVariant = ThemeVariant.DARK,
     val customThemes: List<CustomTheme> = emptyList(),
     val activeCustomId: String? = null,
