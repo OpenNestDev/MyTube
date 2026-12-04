@@ -314,7 +314,7 @@ dependencies {
     implementation(libs.haze.blur.materials)
     // MyTube: for the player ported from OpenTune.
     implementation("com.materialkolor:material-kolor:4.0.0")
-    implementation("io.github.kyant0:backdrop:2.0.0-alpha03")
+    implementation("io.github.kyant0:backdrop:2.0.1")
     implementation(libs.compose.reorderable)
     implementation(libs.coil.video)
     implementation(libs.coil.gif)
